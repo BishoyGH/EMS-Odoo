@@ -12,7 +12,8 @@
                         invisible="state not in ('draft', 'sent')"/>
             </xpath>
             <xpath expr="//field[@name='partner_ref']" position="after">
-                <field name="ems_project_id"/>
+                <field name="ems_project_id" invisible="ems_is_overhead"/>
+                <field name="ems_is_overhead"/>
                 <field name="ems_quotation_ref"/>
                 <field name="ems_quotation_date"/>
                 <field name="ems_tax_treatment"/>

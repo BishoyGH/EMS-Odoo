@@ -6,6 +6,8 @@ class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
 
     ems_project_id = fields.Many2one('project.project', string='EMS Project', tracking=True, index=True)
+    ems_is_overhead = fields.Boolean('Office Overhead', tracking=True,
+                                     help='Office purchase, not charged to any project.')
     ems_quotation_ref = fields.Char('Quotation Ref.')
     ems_quotation_date = fields.Date('Quotation Date')
     ems_tax_treatment = fields.Selection([
@@ -104,6 +106,12 @@ class PurchaseOrder(models.Model):
                 po.ems_loa_ref = self.env['ir.sequence'].next_by_code('ems.loa') or '/'
             po.ems_loa_date = po.ems_loa_date or fields.Date.context_today(po)
             po.state = 'sent'
+
+    @api.constrains('ems_is_overhead', 'ems_project_id')
+    def _check_ems_overhead(self):
+        for po in self:
+            if po.ems_is_overhead and po.ems_project_id:
+                raise ValidationError(_('An Office Overhead order cannot be linked to a project.'))
 
     def _ems_check_sub_budget(self):
         for po in self:
