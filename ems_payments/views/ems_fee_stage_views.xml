@@ -28,6 +28,7 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <button name="action_create_milestones" string="Create Milestone" type="object"/>
                     <button name="action_invoice_stage" string="Invoice this Stage" type="object" class="btn-primary"
                             invisible="state == 'invoiced'"/>
                     <field name="state" widget="statusbar"/>

@@ -38,6 +38,13 @@ class EmsFeeStage(models.Model):
             rec.invoiced_amount = sum(live.mapped('amount_untaxed'))
             rec.state = 'invoiced' if live else 'todo'
 
+    def action_create_milestones(self):
+        """Create one project milestone per fee stage that has none yet (same name and project)."""
+        Milestone = self.env['project.milestone']
+        for rec in self:
+            if not Milestone.search_count([('project_id', '=', rec.project_id.id), ('name', '=', rec.name)]):
+                Milestone.create({'project_id': rec.project_id.id, 'name': rec.name})
+
     def action_invoice_stage(self):
         self.ensure_one()
         if not self.eligible:
