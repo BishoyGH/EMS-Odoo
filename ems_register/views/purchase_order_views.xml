@@ -20,8 +20,7 @@
                 <widget name="web_ribbon" title="Signed" bg_color="text-bg-success" invisible="not ems_signed"/>
             </xpath>
             <xpath expr="//field[@name='date_planned']" position="after">
-                <field name="ems_project_id" options="{'no_create': True}" invisible="ems_is_overhead"/>
-                <field name="ems_is_overhead"/>
+                <field name="ems_project_id" options="{'no_create': True}"/>
                 <field name="ems_quotation_ref"/>
                 <field name="ems_quotation_date"/>
                 <field name="ems_tax_treatment"/>
