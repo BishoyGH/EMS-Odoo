@@ -23,4 +23,17 @@
     </record>
     <record id="po_demo_ms1" model="ems.po.milestone"><field name="order_id" ref="po_demo"/><field name="name">On acceptance</field><field name="percent">30</field></record>
     <record id="po_demo_ms2" model="ems.po.milestone"><field name="order_id" ref="po_demo"/><field name="name">On issue of report</field><field name="percent">70</field></record>
+
+    <!-- Sub-consultant PO / LoA for Marina (left as draft RFQ) -->
+    <record id="vendor_mep" model="res.partner"><field name="name">Demo Wind Engineering Consultants</field><field name="is_company" eval="True"/><field name="supplier_rank">1</field><field name="ems_category">company</field></record>
+    <record id="po_marina_wind" model="purchase.order">
+        <field name="partner_id" ref="vendor_mep"/>
+        <field name="ems_project_id" ref="ems_base.project_marina"/>
+        <field name="ems_scope"><![CDATA[<p>Wind tunnel testing and cladding pressure report.</p>]]></field>
+        <field name="ems_payment_days">45</field>
+        <field name="ems_retention_pct">5</field>
+    </record>
+    <record id="po_marina_wind_line" model="purchase.order.line"><field name="order_id" ref="po_marina_wind"/><field name="name">Wind tunnel study (lump sum)</field><field name="product_qty">1</field><field name="price_unit">45000</field></record>
+    <record id="po_marina_ms1" model="ems.po.milestone"><field name="order_id" ref="po_marina_wind"/><field name="name">On mobilisation</field><field name="percent">40</field></record>
+    <record id="po_marina_ms2" model="ems.po.milestone"><field name="order_id" ref="po_marina_wind"/><field name="name">On final report</field><field name="percent">60</field></record>
 </odoo>

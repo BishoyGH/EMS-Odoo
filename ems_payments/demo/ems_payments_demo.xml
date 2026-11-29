@@ -3,4 +3,49 @@
     <record id="fee_m1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_szr"/><field name="sequence">10</field><field name="name">M1 - Acceptance and NTP</field><field name="trigger">Acceptance of offer AND NTP</field><field name="percent">25</field></record>
     <record id="fee_m2" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_szr"/><field name="sequence">20</field><field name="name">M2 - Scope and deliverables complete</field><field name="trigger">Completion of scope and deliverables</field><field name="percent">50</field></record>
     <record id="fee_m3" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_szr"/><field name="sequence">30</field><field name="name">M3 - Authority approval</field><field name="trigger">Authority approval and design completion</field><field name="percent">25</field></record>
+
+    <!-- Fee stages and client invoices (dates relative to install date; several overdue) -->
+    <record id="fee_marina_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_marina"/><field name="sequence">10</field><field name="name">M1 - Concept design</field><field name="trigger">Concept approved by client</field><field name="percent">20</field><field name="eligible" eval="True"/></record>
+    <record id="fee_marina_2" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_marina"/><field name="sequence">20</field><field name="name">M2 - Schematic and authority submission</field><field name="trigger">Authority submission acknowledged</field><field name="percent">30</field><field name="eligible" eval="True"/></record>
+    <record id="fee_marina_3" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_marina"/><field name="sequence">30</field><field name="name">M3 - IFC drawings</field><field name="trigger">IFC issue</field><field name="percent">50</field><field name="eligible" eval="False"/></record>
+    <record id="fee_palm_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_palm"/><field name="sequence">10</field><field name="name">M1 - Initial review</field><field name="trigger">Review comments issued</field><field name="percent">50</field><field name="eligible" eval="True"/></record>
+    <record id="fee_palm_2" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_palm"/><field name="sequence">20</field><field name="name">M2 - Final review certificate</field><field name="trigger">Certificate issued</field><field name="percent">50</field><field name="eligible" eval="False"/></record>
+    <record id="fee_hotel_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_hotel"/><field name="sequence">10</field><field name="name">M1 - Mobilisation</field><field name="trigger">Site mobilised</field><field name="percent">15</field><field name="eligible" eval="False"/></record>
+    <record id="inv_szr_m1" model="account.move">
+        <field name="move_type">out_invoice</field>
+        <field name="partner_id" ref="ems_base.partner_sol"/>
+        <field name="ems_project_id" ref="ems_base.project_szr"/>
+        <field name="ems_fee_stage_id" ref="fee_m1"/>
+        <field name="invoice_date" eval="(DateTime.today() + relativedelta(days=-120)).strftime('%Y-%m-%d')"/>
+        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=-105)).strftime('%Y-%m-%d')"/>
+        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'M1 - Acceptance and NTP (25%)', 'quantity': 1, 'price_unit': 31250})]"/>
+    </record>
+    <record id="inv_marina_m1" model="account.move">
+        <field name="move_type">out_invoice</field>
+        <field name="partner_id" ref="ems_base.partner_arch"/>
+        <field name="ems_project_id" ref="ems_base.project_marina"/>
+        <field name="ems_fee_stage_id" ref="fee_marina_1"/>
+        <field name="invoice_date" eval="(DateTime.today() + relativedelta(days=-90)).strftime('%Y-%m-%d')"/>
+        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=-60)).strftime('%Y-%m-%d')"/><field name="ems_follow_up_date" eval="(DateTime.today() + relativedelta(days=-10)).strftime('%Y-%m-%d')"/><field name="ems_follow_up_method">call</field><field name="ems_follow_up_notes">Client confirmed payment run next week.</field><field name="ems_next_follow_up" eval="(DateTime.today() + relativedelta(days=-1)).strftime('%Y-%m-%d')"/><field name="ems_next_follow_up_method">call</field>
+        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'M1 - Concept design (20%)', 'quantity': 1, 'price_unit': 76000})]"/>
+    </record>
+    <record id="inv_marina_m2" model="account.move">
+        <field name="move_type">out_invoice</field>
+        <field name="partner_id" ref="ems_base.partner_arch"/>
+        <field name="ems_project_id" ref="ems_base.project_marina"/>
+        <field name="ems_fee_stage_id" ref="fee_marina_2"/>
+        <field name="invoice_date" eval="(DateTime.today() + relativedelta(days=-20)).strftime('%Y-%m-%d')"/>
+        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=10)).strftime('%Y-%m-%d')"/>
+        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'M2 - Schematic and authority submission (30%)', 'quantity': 1, 'price_unit': 114000})]"/>
+    </record>
+    <record id="inv_palm_m1" model="account.move">
+        <field name="move_type">out_invoice</field>
+        <field name="partner_id" ref="ems_base.partner_nakheel"/>
+        <field name="ems_project_id" ref="ems_base.project_palm"/>
+        <field name="ems_fee_stage_id" ref="fee_palm_1"/>
+        <field name="invoice_date" eval="(DateTime.today() + relativedelta(days=-45)).strftime('%Y-%m-%d')"/>
+        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=0)).strftime('%Y-%m-%d')"/>
+        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'M1 - Initial review (50%)', 'quantity': 1, 'price_unit': 48000})]"/>
+    </record>
+    <function model="account.move" name="action_post" eval="[[ref('inv_szr_m1'), ref('inv_marina_m1'), ref('inv_marina_m2'), ref('inv_palm_m1')]]"/>
 </odoo>

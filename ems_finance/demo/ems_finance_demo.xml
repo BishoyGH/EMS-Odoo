@@ -35,4 +35,39 @@
         <field name="product_qty">1</field>
         <field name="price_unit">1800</field>
     </record>
+
+    <!-- Second pilot: Marina project gets timesheets and WBS -->
+    <record id="ems_base.project_marina" model="project.project"><field name="allow_timesheets" eval="True"/></record>
+    <function model="project.project" name="_ems_ensure_analytic_account" eval="[[ref('ems_base.project_marina')]]"/>
+    <function model="project.project" name="action_ems_apply_wbs" eval="[[ref('ems_base.project_marina')]]"/>
+    <record id="ts_1" model="account.analytic.line">
+        <field name="name">Concept review and direction</field><field name="project_id" ref="ems_base.project_marina"/>
+        <field name="employee_id" ref="ems_people.emp_mehdi"/><field name="unit_amount">4</field>
+        <field name="date" eval="(DateTime.today() + relativedelta(days=-6)).strftime('%Y-%m-%d')"/><field name="ems_state">submitted</field>
+    </record>
+    <record id="ts_2" model="account.analytic.line">
+        <field name="name">Gravity system modelling</field><field name="project_id" ref="ems_base.project_marina"/>
+        <field name="employee_id" ref="ems_people.emp_zahra"/><field name="unit_amount">8</field>
+        <field name="date" eval="(DateTime.today() + relativedelta(days=-6)).strftime('%Y-%m-%d')"/><field name="ems_state">submitted</field>
+    </record>
+    <record id="ts_3" model="account.analytic.line">
+        <field name="name">Lateral system analysis</field><field name="project_id" ref="ems_base.project_marina"/>
+        <field name="employee_id" ref="ems_people.emp_zahra"/><field name="unit_amount">8</field>
+        <field name="date" eval="(DateTime.today() + relativedelta(days=-5)).strftime('%Y-%m-%d')"/><field name="ems_state">draft</field>
+    </record>
+    <record id="ts_4" model="account.analytic.line">
+        <field name="name">Foundation design calculations</field><field name="project_id" ref="ems_base.project_marina"/>
+        <field name="employee_id" ref="ems_people.emp_behairy"/><field name="unit_amount">7.5</field>
+        <field name="date" eval="(DateTime.today() + relativedelta(days=-5)).strftime('%Y-%m-%d')"/><field name="ems_state">draft</field>
+    </record>
+    <record id="ts_5" model="account.analytic.line">
+        <field name="name">Authority submission drawings</field><field name="project_id" ref="ems_base.project_marina"/>
+        <field name="employee_id" ref="ems_people.emp_suzanne"/><field name="unit_amount">4</field>
+        <field name="date" eval="(DateTime.today() + relativedelta(days=-4)).strftime('%Y-%m-%d')"/><field name="ems_state">draft</field>
+    </record>
+    <record id="ts_6" model="account.analytic.line">
+        <field name="name">Drafting coordination</field><field name="project_id" ref="ems_base.project_marina"/>
+        <field name="employee_id" ref="ems_people.emp_michellyn"/><field name="unit_amount">8</field>
+        <field name="date" eval="(DateTime.today() + relativedelta(days=-4)).strftime('%Y-%m-%d')"/><field name="ems_state">submitted</field>
+    </record>
 </odoo>

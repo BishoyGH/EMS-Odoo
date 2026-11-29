@@ -20,4 +20,15 @@
         <field name="salary_housing">4000</field>
         <field name="salary_transport">1000</field>
     </record>
+
+    <!-- Internal cost rates per grade (charge rates are set above) -->
+    <record id="grade_principal" model="ems.grade"><field name="cost_rate">260</field></record>
+    <record id="grade_senior" model="ems.grade"><field name="cost_rate">110</field></record>
+    <record id="grade_engineer" model="ems.grade"><field name="cost_rate">80</field></record>
+    <record id="grade_junior" model="ems.grade"><field name="cost_rate">50</field></record>
+    <record id="emp_mehdi" model="hr.employee"><field name="ems_date_start">2018-01-01</field><field name="ems_employment_type">full</field></record>
+    <record id="emp_abraam" model="hr.employee"><field name="ems_date_start">2019-03-01</field><field name="ems_employment_type">full</field></record>
+    <record id="emp_zahra" model="hr.employee"><field name="ems_date_start">2022-06-15</field><field name="ems_employment_type">full</field></record>
+    <record id="emp_suzanne" model="hr.employee"><field name="ems_employment_type">part</field><field name="ems_hours_week">20</field></record>
+    <record id="emp_freelance" model="hr.employee"><field name="name">Karim Demo (freelance checker)</field><field name="ems_code">E007</field><field name="ems_grade_id" ref="grade_senior"/><field name="ems_employment_type">freelance</field><field name="ems_cost_rate">130</field></record>
 </odoo>
