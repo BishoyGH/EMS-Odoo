@@ -39,7 +39,7 @@ These came from the client's Excel files or the functional specification built f
 | Fee-stage "% of contract / fixed" basis | The exe's basis is an amount (the phase value) that the percentage applies to. The old logic computed every stage from the whole contract value. |
 | Proposal "Plot No.", category "Supervision" and "Other", stage "Negotiation", lost reason "Fee too high" | Not in the exe; categories in the data are only 3rd Party and Design. |
 | Pilot demo data (SOL Properties, Sheikh Zayed Road Tower, 245k proposal versus 125k award, 120% engagement, tracker rates, project codes like `SZR-SOL`) | From the pilot workbook and tracker. Replaced by fictional data in the exe's shape. |
-| Economics, finance and audit dashboards | They showed measures that no longer exist. |
+| The custom OWL dashboards (`ems_dashboard`) and the duplicate project, customer, vendor, employee and leave menus | Native apps and their graph and pivot views already cover them. |
 | Claim that the backup holds only charge-out rates | The rates live in an encrypted vault; they are not in the backup at all. |
 
 ## Fixed because it contradicted the exe

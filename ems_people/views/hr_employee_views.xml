@@ -39,22 +39,6 @@
             </xpath>
         </field>
     </record>
-    <record id="action_ems_employees" model="ir.actions.act_window">
-        <field name="name">Employees</field>
-        <field name="res_model">hr.employee</field>
-        <field name="view_mode">kanban,list,form</field>
-    </record>
-    <record id="action_ems_leave" model="ir.actions.act_window">
-        <field name="name">Leave &amp; Holidays</field>
-        <field name="res_model">hr.leave</field>
-        <field name="view_mode">calendar,list,form</field>
-    </record>
-    <record id="action_ems_holidays" model="ir.actions.act_window">
-        <field name="name">Public Holidays</field>
-        <field name="res_model">resource.calendar.leaves</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[('resource_id', '=', False)]</field>
-    </record>
 
     <record id="view_employee_form_ems_documents" model="ir.ui.view">
         <field name="name">hr.employee.form.ems.documents</field>

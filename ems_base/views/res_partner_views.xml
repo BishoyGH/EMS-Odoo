@@ -26,18 +26,4 @@
         </field>
     </record>
 
-    <record id="action_ems_customers" model="ir.actions.act_window">
-        <field name="name">Customers</field>
-        <field name="res_model">res.partner</field>
-        <field name="view_mode">kanban,list,form</field>
-        <field name="domain">[('customer_rank', '&gt;', 0)]</field>
-        <field name="context">{'default_customer_rank': 1}</field>
-    </record>
-    <record id="action_ems_vendors" model="ir.actions.act_window">
-        <field name="name">Vendors</field>
-        <field name="res_model">res.partner</field>
-        <field name="view_mode">kanban,list,form</field>
-        <field name="domain">[('supplier_rank', '&gt;', 0)]</field>
-        <field name="context">{'default_supplier_rank': 1}</field>
-    </record>
 </odoo>

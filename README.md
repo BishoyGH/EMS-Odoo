@@ -6,6 +6,8 @@ The addons extend native Odoo apps (CRM, Project, Purchase, Accounting, Employee
 
 ## Modules
 
+EMS menus sit inside the native apps (CRM, Purchase, Accounting, Project, Employees); there are no separate EMS apps or custom dashboards. Reporting uses native graph and pivot views.
+
 | Module | Native app it extends | What it adds (from the exe) |
 |---|---|---|
 | `ems_base` | Contacts, Project, Attachments | EMS security groups, partner roles (end client, consultant, licence, payment days), project register fields (code `yy-nnnn`, contract value, delivery budget, sub-consultant budget, variations), document categories on native attachments, shared letterhead |
@@ -16,7 +18,6 @@ The addons extend native Odoo apps (CRM, Project, Purchase, Accounting, Employee
 | `ems_people` | Employees, Time Off | Grades and rates, employee extensions, offer letters (PDF), onboarding tasks, roles |
 | `ems_planning` | Employees, Project | Allocations, planner grid, weekly action plan PDF, utilisation, planned cost |
 | `ems_migration` | | Re-runnable import of the exe `.dat` backup and a data-issues report |
-| `ems_dashboard` | | Register, payments, proposals, portfolio and resource dashboards |
 | `ems_erp` | | Meta module that installs all of the above and holds the integration tests |
 
 ## Install
