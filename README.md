@@ -1,6 +1,6 @@
-# EMS Odoo ERP (Odoo 19 and 20 Enterprise)
+# EMS Odoo ERP (Odoo 19 and 20, Community and Enterprise)
 
-Odoo 19 and 20 Enterprise addons that rebuild the EMS desktop programs in native Odoo. The only source of truth for what the client wants is the client's own exe, `EMS_PO_Register` (installer 2.6.1) and its `.dat` backup, plus the screenshots of the EMS Resource Planner. See [docs/CLIENT_INTENT.md](docs/CLIENT_INTENT.md) for how the exe is read, what was removed because it came from the client's Excel files, and the open questions.
+Odoo 19 and 20 addons (Community or Enterprise) that rebuild the EMS desktop programs in native Odoo. The only source of truth for what the client wants is the client's own exe, `EMS_PO_Register` (installer 2.6.1) and its `.dat` backup, plus the screenshots of the EMS Resource Planner.
 
 The addons extend native Odoo apps (CRM, Project, Purchase, Accounting, Employees, Time Off, Attachments) and only add a model where Odoo has none that fits.
 
@@ -19,6 +19,10 @@ EMS menus sit inside the native apps (CRM, Purchase, Accounting, Project, Employ
 | `ems_planning` | Employees, Project | Allocations, planner grid, weekly action plan PDF, utilisation, planned cost |
 | `ems_migration` | | Re-runnable import of the exe `.dat` backup and a data-issues report |
 | `ems_erp` | | Meta module that installs all of the above and holds the integration tests |
+
+## Screenshots
+
+`screenshots/odoo20_community/` has every EMS screen (51 images, tabs included) on Community 20 with the exe-based demo data. `screenshots/odoo19_enterprise/` has the earlier main-flow set on Enterprise 19.
 
 ## Tested versions
 
@@ -62,4 +66,4 @@ PO, LOA, offer letter, customer statement and weekly action plan share one EMS l
 
 ## Known gaps against the exe and screenshots
 
-The Resource Planner screens are covered by the dashboard, workspace, planner and weekly plan. The portfolio Gantt is the native Enterprise Gantt; the dashboard attention list carries a 1 to 5 risk score. Still to confirm with EMS: the meaning of the `367` prefix in the legacy PO file name, and how to treat the 30 stray unpaid legacy invoices. See [docs/CLIENT_INTENT.md](docs/CLIENT_INTENT.md).
+The Resource Planner screens are covered by the dashboard, workspace, planner and weekly plan. The portfolio Gantt is the native Enterprise Gantt; the dashboard attention list carries a 1 to 5 risk score. Still to confirm with EMS: the meaning of the `367` prefix in the legacy PO file name, and how to treat the 30 stray unpaid legacy invoices.
