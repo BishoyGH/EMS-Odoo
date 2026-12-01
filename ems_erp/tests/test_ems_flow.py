@@ -29,6 +29,20 @@ class TestEmsFlow(TransactionCase):
         self.assertTrue(a.ems_number.startswith('P') and b.ems_number.startswith('P'))
         self.assertNotEqual(a.ems_number[-3:], b.ems_number[-3:])
 
+    def test_cost_rate_from_package_and_team_filter(self):
+        job = self.env['hr.job'].create({'name': 'Engineer', 'ems_overhead': 1.5, 'ems_margin_pct': 20})
+        emp = self.env['hr.employee'].create({'name': 'Rate Test', 'job_id': job.id, 'ems_hours_week': 40,
+                                              'ems_package': 16800})
+        # 16800 x 1.5 / (40 x 4.2) = 150 per hour, charge-out = 150 x 1.2
+        self.assertAlmostEqual(emp._ems_cost_per_hour(), 150.0)
+        self.assertAlmostEqual(emp.sudo().ems_charge_rate, 180.0)
+        emp.ems_hours_week = 0
+        self.assertEqual(emp._ems_capacity_week(), 40.0)
+        team = self.env['ems.team'].create({'name': 'T', 'member_ids': [(6, 0, emp.ids)]})
+        data = self.env['ems.allocation'].get_planner_data(False, 7, team.id, 'day')
+        self.assertEqual([r['id'] for r in data['rows']], emp.ids)
+        self.assertEqual(len(data['weeks']), 7)
+
     def test_proposal_revisions_and_project(self):
         lead = self.env['crm.lead'].create({'name': 'Bid', 'type': 'opportunity', 'partner_id': self.client.id})
         self.assertTrue(lead.ems_number)
