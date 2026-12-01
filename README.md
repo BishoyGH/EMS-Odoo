@@ -1,6 +1,6 @@
-# EMS Odoo ERP (Odoo 20)
+# EMS Odoo ERP (Odoo 19 and 20 Enterprise)
 
-Odoo 20 addons that rebuild the EMS desktop programs in native Odoo. The only source of truth for what the client wants is the client's own exe, `EMS_PO_Register` (installer 2.6.1) and its `.dat` backup, plus the screenshots of the EMS Resource Planner. See [docs/CLIENT_INTENT.md](docs/CLIENT_INTENT.md) for how the exe is read, what was removed because it came from the client's Excel files, and the open questions.
+Odoo 19 and 20 Enterprise addons that rebuild the EMS desktop programs in native Odoo. The only source of truth for what the client wants is the client's own exe, `EMS_PO_Register` (installer 2.6.1) and its `.dat` backup, plus the screenshots of the EMS Resource Planner. See [docs/CLIENT_INTENT.md](docs/CLIENT_INTENT.md) for how the exe is read, what was removed because it came from the client's Excel files, and the open questions.
 
 The addons extend native Odoo apps (CRM, Project, Purchase, Accounting, Employees, Time Off, Attachments) and only add a model where Odoo has none that fits.
 
@@ -50,4 +50,4 @@ PO, LOA, offer letter, customer statement and weekly action plan share one EMS l
 
 ## Known gaps against the exe and screenshots
 
-See the open questions in [docs/CLIENT_INTENT.md](docs/CLIENT_INTENT.md). In short: teams, the stage/task/sub-task tree with predecessors, the portfolio Gantt and the cost-rate formula (package, overhead, margin) from the Resource Planner screenshots are not built yet, and the exact PO/LOA numbering pattern needs confirming.
+Nothing from the Resource Planner screenshots is left out on purpose except a custom Gantt: use the native Enterprise Gantt on projects and tasks. Still to confirm with EMS: the meaning of the `367` prefix in the legacy PO file name, and how to treat the 30 stray unpaid legacy invoices. See [docs/CLIENT_INTENT.md](docs/CLIENT_INTENT.md).

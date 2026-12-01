@@ -6,6 +6,7 @@
     'depends': ['ems_people', 'ems_services'],
     'data': [
         'views/ems_allocation_views.xml',
+        'views/ems_team_views.xml',
         'views/hr_employee_views.xml',
         'wizard/ems_weekly_plan_views.xml',
         'wizard/ems_plan_person_views.xml',

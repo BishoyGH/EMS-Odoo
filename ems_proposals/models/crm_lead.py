@@ -69,7 +69,8 @@ class CrmLead(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             if not vals.get('ems_number') and vals.get('type', 'opportunity') == 'opportunity':
-                vals['ems_number'] = self.env['ir.sequence'].next_by_code('ems.proposal')
+                vals['ems_number'] = self.env['ir.sequence'].next_by_code(
+                    'ems.proposal.%s' % (vals.get('ems_category') or '3p'))
         return super().create(vals_list)
 
     def action_add_revision(self):

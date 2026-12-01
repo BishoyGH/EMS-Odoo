@@ -89,3 +89,12 @@
     .o_ems_cell_add { opacity: 0; font-weight: 700; text-decoration: none; }
     .o_ems_planner_cell:hover .o_ems_cell_add { opacity: 1; }
 }
+
+.o_ems_planner {
+    .o_ems_planner_summary { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 10px; }
+    .o_ems_load_off { background: #eceef1; }
+    .o_ems_load_full { background: #c9ecc9; }
+    .o_ems_planner_foot td, .o_ems_planner_foot th { padding: 4px 8px; text-align: center; font-weight: 600; }
+    .o_ems_foot_over { background: #fde8e8; }
+    .o_ems_foot_free { background: #e8f6ea; }
+}

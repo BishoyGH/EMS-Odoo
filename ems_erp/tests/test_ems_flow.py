@@ -20,6 +20,15 @@ class TestEmsFlow(TransactionCase):
         self.project.ems_variation_value = 5000
         self.assertEqual(self.project.ems_total_value, 105000)
 
+    def test_proposal_numbers_run_per_category(self):
+        Lead = self.env['crm.lead']
+        a = Lead.create({'name': 'A', 'type': 'opportunity', 'ems_category': '3p'})
+        b = Lead.create({'name': 'B', 'type': 'opportunity', 'ems_category': 'design'})
+        c = Lead.create({'name': 'C', 'type': 'opportunity', 'ems_category': '3p'})
+        self.assertEqual(int(c.ems_number[-3:]), int(a.ems_number[-3:]) + 1)
+        self.assertTrue(a.ems_number.startswith('P') and b.ems_number.startswith('P'))
+        self.assertNotEqual(a.ems_number[-3:], b.ems_number[-3:])
+
     def test_proposal_revisions_and_project(self):
         lead = self.env['crm.lead'].create({'name': 'Bid', 'type': 'opportunity', 'partner_id': self.client.id})
         self.assertTrue(lead.ems_number)

@@ -18,7 +18,9 @@
                             <field name="ems_date_end"/>
                         </group>
                         <group string="Rates &amp; Bank (restricted)" groups="ems_base.group_ems_rates">
+                            <field name="ems_package"/>
                             <field name="ems_cost_rate"/>
+                            <field name="ems_charge_rate"/>
                             <field name="ems_bank"/>
                             <field name="ems_iban"/>
                             <field name="ems_mol"/>

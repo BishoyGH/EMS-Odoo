@@ -4,20 +4,31 @@
         <div class="o_ems_planner_bar">
             <div>
                 <h1 class="o_ems_planner_title">Planner</h1>
-                <div class="text-muted">Drag a bar to another person or week. Hours exclude leave and public holidays.</div>
+                <div class="text-muted">Load by person. Weekly view: drag a bar to another person or week.</div>
             </div>
             <div class="o_ems_planner_nav">
-                <button class="btn btn-secondary" t-on-click="() => this.shift(-4)" title="Back 4 weeks">«</button>
-                <button class="btn btn-secondary" t-on-click="() => this.shift(-1)" title="Previous week">‹</button>
+                <button class="btn btn-secondary" t-on-click="() => this.shift(-1)" title="Previous">‹</button>
                 <button class="btn btn-primary" t-on-click="this.today">Today</button>
-                <button class="btn btn-secondary" t-on-click="() => this.shift(1)" title="Next week">›</button>
-                <button class="btn btn-secondary" t-on-click="() => this.shift(4)" title="Forward 4 weeks">»</button>
-                <select class="form-select o_ems_planner_weeks" t-on-change="(ev) => this.setWeeks(parseInt(ev.target.value))">
-                    <option value="4" t-att-selected="this.state.weeks === 4">4 weeks</option>
-                    <option value="8" t-att-selected="this.state.weeks === 8">8 weeks</option>
-                    <option value="12" t-att-selected="this.state.weeks === 12">12 weeks</option>
+                <button class="btn btn-secondary" t-on-click="() => this.shift(1)" title="Next">›</button>
+                <select class="form-select o_ems_planner_weeks o_ems_planner_granularity" t-on-change="(ev) => this.setGranularity(ev.target.value)">
+                    <option value="day" t-att-selected="this.state.granularity === 'day'">Daily</option>
+                    <option value="week" t-att-selected="this.state.granularity === 'week'">Weekly</option>
+                    <option value="month" t-att-selected="this.state.granularity === 'month'">Monthly</option>
+                </select>
+                <select class="form-select o_ems_planner_weeks o_ems_planner_count" t-on-change="(ev) => this.setCount(parseInt(ev.target.value))">
+                    <option t-foreach="this.counts[this.state.granularity]" t-as="n" t-key="n" t-att-value="n" t-att-selected="this.state.count === n"><t t-out="n"/> <t t-out="this.state.granularity"/>s</option>
+                </select>
+                <select class="form-select o_ems_planner_weeks o_ems_planner_team" t-on-change="(ev) => this.setTeam(ev.target.value)">
+                    <option value="">All teams</option>
+                    <option t-foreach="this.state.data ? this.state.data.teams : []" t-as="team" t-key="team.id" t-att-value="team.id" t-att-selected="this.state.teamId === team.id"><t t-out="team.name"/></option>
                 </select>
             </div>
+        </div>
+        <div t-if="this.state.data" class="o_ems_planner_summary">
+            <span><b t-out="this.state.data.summary.people"/> people</span>
+            <span t-att-class="this.state.data.summary.overbooked ? 'text-danger' : ''"><b t-out="this.state.data.summary.overbooked"/> overbooked</span>
+            <span><b t-out="this.state.data.summary.hours"/> planned hours</span>
+            <span class="text-muted">100% = fully booked, grey = weekend, leave or holiday</span>
         </div>
         <div t-if="this.state.loading and !this.state.data" class="p-5 text-muted">Loading planner...</div>
         <div t-if="this.state.data" class="o_ems_planner_scroll">
@@ -28,7 +39,7 @@
                         <t t-foreach="this.state.data.weeks" t-as="week" t-key="week.index">
                             <th t-attf-class="o_ems_planner_week {{ week.is_current ? 'o_ems_week_current' : '' }}">
                                 <div t-out="week.label"/>
-                                <div class="o_ems_week_dates"><t t-out="week.start.slice(5)"/></div>
+                                <div class="o_ems_week_dates" t-out="week.sub"/>
                             </th>
                         </t>
                     </tr>
@@ -37,16 +48,16 @@
                     <tr t-foreach="this.state.data.rows" t-as="row" t-key="row.id">
                         <th class="o_ems_planner_person">
                             <div class="o_ems_person_name" t-out="row.name"/>
-                            <div class="o_ems_person_sub text-muted"><t t-out="row.code"/> <t t-if="row.title">- <t t-out="row.title"/></t> (<t t-out="row.capacity"/> h/week)</div>
+                            <div class="o_ems_person_sub text-muted"><t t-out="row.code"/> <t t-if="row.title">- <t t-out="row.title"/></t> (<t t-out="row.capacity"/> h/week)<t t-if="row.teams"> · <t t-out="row.teams"/></t></div>
                         </th>
                         <td t-foreach="row.cells" t-as="cell" t-key="cell.index"
                             t-attf-class="o_ems_planner_cell {{ this.loadClass(cell) }} {{ this.state.overKey === row.id + '-' + cell.index ? 'o_ems_cell_over' : '' }}"
                             t-on-dragover="(ev) => this.onDragOver(ev, row, cell)"
                             t-on-drop="(ev) => this.onDrop(ev, row, cell)">
-                            <div t-foreach="cell.chips" t-as="chip" t-key="chip.id"
+                            <div t-foreach="this.state.granularity === 'week' ? cell.chips : []" t-as="chip" t-key="chip.id"
                                  t-attf-class="o_ems_chip {{ chip.tentative ? 'o_ems_chip_tentative' : '' }}"
                                  t-attf-style="{{ this.chipStyle(chip) }}"
-                                 draggable="true"
+                                 t-att-draggable="this.canDrag ? 'true' : 'false'"
                                  t-att-title="chip.project + ' - ' + chip.name + ' (' + chip.from + ' to ' + chip.to + ')'"
                                  t-on-dragstart="(ev) => this.onDragStart(ev, chip, cell.index)"
                                  t-on-dragend="this.onDragEnd"
@@ -55,10 +66,18 @@
                                 <span class="o_ems_chip_hours"><t t-out="chip.hours"/> h</span>
                             </div>
                             <div class="o_ems_cell_foot">
-                                <span t-if="cell.total" class="o_ems_cell_total"><t t-out="cell.total"/> h - <t t-out="cell.pct"/>%</span>
+                                <span t-if="cell.total" class="o_ems_cell_total" t-att-title="cell.chips.map((c) => c.code + ' ' + c.hours + ' h').join(', ')"><t t-if="this.state.granularity === 'week'"><t t-out="cell.total"/> h - </t><t t-out="cell.pct"/>%</span>
                                 <button class="o_ems_cell_add btn btn-link btn-sm p-0" t-on-click="() => this.addAllocation(row, cell)" title="Add allocation">+</button>
                             </div>
                         </td>
+                    </tr>
+                    <tr class="o_ems_planner_foot o_ems_foot_over">
+                        <th class="o_ems_planner_person">People overbooked</th>
+                        <td t-foreach="this.state.data.over" t-as="n" t-key="n_index"><t t-if="n" t-out="n"/></td>
+                    </tr>
+                    <tr class="o_ems_planner_foot o_ems_foot_free">
+                        <th class="o_ems_planner_person">People free</th>
+                        <td t-foreach="this.state.data.free" t-as="n" t-key="n_index" t-out="n"/>
                     </tr>
                 </tbody>
             </table>

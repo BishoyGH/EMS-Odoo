@@ -17,4 +17,14 @@
         <field name="domain">[('ems_plannable', '=', True)]</field>
         <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_ems_employee_booking_list')})]"/>
     </record>
+    <record id="view_employee_form_ems_planning" model="ir.ui.view">
+        <field name="name">hr.employee.form.ems.planning</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="ems_people.view_employee_form_ems"/>
+        <field name="arch" type="xml">
+            <field name="ems_plannable" position="after">
+                <field name="ems_team_ids" widget="many2many_tags"/>
+            </field>
+        </field>
+    </record>
 </odoo>

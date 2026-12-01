@@ -8,5 +8,6 @@
     <menuitem id="menu_ems_plan_booking" name="Booked Today" parent="menu_ems_planning_root" action="action_ems_booking" sequence="35"/>
     <menuitem id="menu_ems_plan_cost" name="Project Cost" parent="menu_ems_planning_root" action="action_ems_project_cost" sequence="40"
               groups="ems_base.group_ems_rates"/>
+    <menuitem id="menu_ems_plan_teams" name="Teams" parent="menu_ems_planning_root" action="action_ems_team" sequence="45"/>
     <menuitem id="menu_ems_plan_alloc" name="Allocations" parent="menu_ems_planning_root" action="action_ems_allocations" sequence="50"/>
 </odoo>

@@ -11,6 +11,11 @@
                     <field name="ems_responsibilities"/>
                     <field name="ems_qualifications"/>
                 </group>
+                <group string="Rates (restricted)" groups="ems_base.group_ems_rates">
+                    <field name="ems_position_rate"/>
+                    <field name="ems_overhead"/>
+                    <field name="ems_margin_pct"/>
+                </group>
             </xpath>
         </field>
     </record>

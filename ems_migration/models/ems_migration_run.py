@@ -143,7 +143,9 @@ class EmsMigrationRun(models.Model):
         fd, path = tempfile.mkstemp(suffix='.dat')
         try:
             with os.fdopen(fd, 'wb') as handle:
-                handle.write(self.file.content)
+                # Odoo 20 returns a binary wrapper with .content; Odoo 19 returns base64 bytes
+                content = getattr(self.file, 'content', None)
+                handle.write(content if content is not None else base64.b64decode(self.file))
             conn = sqlite3.connect('file:%s?mode=ro' % path, uri=True)
             conn.row_factory = sqlite3.Row
             try:
@@ -261,7 +263,7 @@ class EmsMigrationRun(models.Model):
                 'ems_grade_id': self._ref('x_grade', r['grade_id']) or False,
                 'ems_employment_type': EMPLOYMENT.get((_s(r['employment_type']) or '').lower(), 'full'),
                 'work_email': _s(r['work_email']), 'mobile_phone': _s(r['mobile_phone']),
-                'ems_hours_week': r['x_hours_week'] or 40.0, 'ems_plannable': bool(r['x_plannable']),
+                'ems_hours_week': r['x_hours_week'] or 0.0, 'ems_plannable': bool(r['x_plannable']),
                 'ems_date_start': _date(r['date_start']), 'ems_date_end': _date(r['date_end']),
                 'ems_notes': _s(r['notes']), 'active': bool(r['active']),
             }
@@ -324,6 +326,17 @@ class EmsMigrationRun(models.Model):
                 lead.stage_id = stage
             elif r['stage'] in ('won', 'completed') and lead.stage_id != stage:
                 lead.stage_id = stage
+        self._advance_proposal_counters(conn)
+
+    def _advance_proposal_counters(self, conn):
+        """Continue the exe's per-category proposal counters after the imported ones."""
+        for legacy, code in (('3rd Party', '3p'), ('Design', 'design')):
+            # ignore obviously mistyped counters (the exe has a stray 11111)
+            top = conn.execute('SELECT MAX(x_seq) FROM crm_lead WHERE x_category = ? AND x_seq < 5000',
+                               (legacy,)).fetchone()[0] or 0
+            seq = self.env['ir.sequence'].search([('code', '=', 'ems.proposal.%s' % code)], limit=1)
+            if seq and seq.number_next_actual <= top:
+                seq.sudo().number_next = top + 1
 
     def _m_revisions(self, conn, c):
         for r in conn.execute('SELECT * FROM crm_lead_revision ORDER BY id'):
