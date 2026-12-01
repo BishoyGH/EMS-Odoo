@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <div t-name="ems_planning.Dashboard" class="o_action o_ems_dashboard">
+        <div t-if="!this.state.data" class="p-5 text-muted">Loading dashboard...</div>
+        <t t-if="this.state.data">
+            <t t-set="d" t-value="this.state.data"/>
+            <div class="o_ems_dash_wrap">
+            <div class="o_ems_dash_main">
+                <h1 class="o_ems_dash_title" t-out="d.company"/>
+                <div class="text-muted mb-3">Resource planning dashboard · <t t-out="d.today"/></div>
+                <div class="o_ems_tiles">
+                    <div class="o_ems_tile o_ems_tile_blue"><span>Active projects</span><b t-out="d.tiles.active_projects"/><small><t t-out="d.tiles.on_hold"/> on hold</small></div>
+                    <div class="o_ems_tile o_ems_tile_green"><span>Critical projects</span><b t-out="d.tiles.critical"/><small>overdue or late</small></div>
+                    <div class="o_ems_tile o_ems_tile_orange"><span>Unscheduled</span><b t-out="d.tiles.unscheduled"/><small>need dates</small></div>
+                    <div class="o_ems_tile o_ems_tile_blue"><span>Staff</span><b t-out="d.tiles.staff"/><small><t t-out="d.tiles.teams"/> teams</small></div>
+                    <div class="o_ems_tile o_ems_tile_green"><span>Overbooked today</span><b t-out="d.tiles.overbooked"/><small>people over 100%</small></div>
+                    <div class="o_ems_tile o_ems_tile_green"><span>Free today</span><b t-out="d.tiles.free"/><small>people with no booking</small></div>
+                    <div class="o_ems_tile o_ems_tile_blue"><span>Utilisation today</span><b><t t-out="d.tiles.utilisation"/>%</b><small>average booked share</small></div>
+                    <div class="o_ems_tile o_ems_tile_green"><span>On leave today</span><b t-out="d.tiles.on_leave"/><small>people off today</small></div>
+                    <div class="o_ems_tile o_ems_tile_blue"><span>Planned hours</span><b t-out="d.tiles.hours"/><small>all active projects</small></div>
+                    <div t-if="d.tiles.cost !== null" class="o_ems_tile o_ems_tile_blue"><span>Planned cost</span><b t-out="d.tiles.cost"/><small t-out="d.tiles.currency"/></div>
+                </div>
+                <h3 class="o_ems_dash_h">Weekly planned load vs capacity (next 12 weeks)</h3>
+                <div class="o_ems_bars">
+                    <div t-foreach="d.weeks" t-as="w" t-key="w_index" class="o_ems_bar_col">
+                        <div class="o_ems_bar_area"><div t-attf-class="o_ems_bar {{ this.barClass(w.pct) }}" t-attf-style="height: {{ this.barHeight(w.pct) }}"><span t-out="w.pct + '%'"/></div></div>
+                        <div class="o_ems_bar_label" t-out="w.label"/>
+                    </div>
+                </div>
+                <h3 class="o_ems_dash_h">Load by person today <a href="#" class="small ms-2" t-on-click.prevent="this.openPlanner">Open planner</a></h3>
+                <div class="o_ems_bars">
+                    <div t-foreach="d.people" t-as="p" t-key="p.id" class="o_ems_bar_col">
+                        <div class="o_ems_bar_area"><div t-attf-class="o_ems_bar {{ this.barClass(p.pct) }}" t-attf-style="height: {{ this.barHeight(p.pct) }}"><span t-out="p.pct + '%'"/></div></div>
+                        <div class="o_ems_bar_label" t-att-title="p.name" t-out="p.name.split(' ')[0]"/>
+                    </div>
+                </div>
+                <h3 class="o_ems_dash_h">Projects by status</h3>
+                <div t-foreach="d.status" t-as="s" t-key="s.name" class="o_ems_status_row">
+                    <b t-out="s.name"/> · <t t-out="s.count"/> project(s)
+                    <div class="text-muted small"><t t-out="Math.round(s.hours)"/> planned hours</div>
+                </div>
+            </div>
+            <div class="o_ems_dash_side">
+                <h2>Attention needed</h2>
+                <div class="text-muted small mb-2">Click an item to open the project</div>
+                <div t-if="!d.attention.length" class="text-muted">Nothing needs attention.</div>
+                <div t-foreach="d.attention" t-as="a" t-key="a.id" class="o_ems_attention" t-on-click="() => this.openProject(a)">
+                    <span t-attf-class="o_ems_dot o_ems_dot_{{ a.level }}"/>
+                    <div><b><t t-out="a.code"/> <t t-out="a.name"/></b><div class="text-muted small" t-out="a.reason"/></div>
+                </div>
+            </div>
+            </div>
+        </t>
+    </div>
+</templates>

@@ -30,7 +30,8 @@ class EmsAllocation(models.Model):
     overbooked = fields.Boolean(compute='_compute_overbooked')
     hours_per_week = fields.Float('Hours / Week', compute='_compute_hours_per_week',
                                   inverse='_inverse_hours_per_week', store=True, readonly=False)
-    engagement_pct = fields.Float('Engagement %', compute='_compute_engagement')
+    engagement_pct = fields.Float('% of Time', compute='_compute_engagement', inverse='_inverse_engagement',
+                                  help='Share of the person\'s daily capacity. Type a percentage or hours per day: the other follows.')
 
     @api.constrains('date_from', 'date_to', 'hours_per_day')
     def _check_dates(self):
@@ -66,6 +67,10 @@ class EmsAllocation(models.Model):
         for rec in self:
             capacity = rec.employee_id._ems_capacity_week() / 5.0
             rec.engagement_pct = rec.hours_per_day / capacity * 100.0 if capacity else 0.0
+
+    def _inverse_engagement(self):
+        for rec in self:
+            rec.hours_per_day = rec.engagement_pct / 100.0 * rec.employee_id._ems_capacity_week() / 5.0
 
     @api.depends('hours', 'employee_id.ems_grade_id.cost_rate', 'employee_id.ems_cost_rate')
     def _compute_cost(self):

@@ -98,3 +98,37 @@
     .o_ems_foot_over { background: #fde8e8; }
     .o_ems_foot_free { background: #e8f6ea; }
 }
+
+.o_ems_dashboard {
+    width: 100%; height: 100%; overflow: auto; padding: 20px 24px 40px;
+    .o_ems_dash_wrap { display: flex; flex-direction: row; align-items: flex-start; gap: 24px; }
+    background: var(--body-bg, #f6f7f9);
+    .o_ems_dash_main { flex: 1 1 auto; min-width: 0; }
+    .o_ems_dash_side { flex: 0 0 340px; max-height: 100%; overflow: auto; background: var(--card-bg, #fff);
+        border: 1px solid rgba(0,0,0,.08); border-radius: 8px; padding: 16px; }
+    .o_ems_dash_title { font-size: 1.7rem; font-weight: 600; margin: 0; }
+    .o_ems_dash_h { font-size: 1.05rem; font-weight: 600; margin: 22px 0 8px; border-bottom: 1px solid rgba(0,0,0,.1); padding-bottom: 4px; }
+    .o_ems_tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .o_ems_tile { display: flex; flex-direction: column; background: var(--card-bg, #fff); border: 1px solid rgba(0,0,0,.08);
+        border-left: 4px solid #2563c9; border-radius: 6px; padding: 8px 12px;
+        span { font-size: .8rem; color: #667; }
+        b { font-size: 1.8rem; line-height: 1.2; }
+        small { color: #889; }
+    }
+    .o_ems_tile_green { border-left-color: #1b9a5a; }
+    .o_ems_tile_orange { border-left-color: #e08a00; }
+    .o_ems_bars { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; }
+    .o_ems_bar_col { flex: 0 0 56px; text-align: center; }
+    .o_ems_bar_area { height: 120px; display: flex; align-items: flex-end; }
+    .o_ems_bar { width: 100%; color: #fff; font-size: .7rem; text-align: center; border-radius: 3px 3px 0 0; min-height: 14px; }
+    .o_ems_bar_ok { background: #2563c9; }
+    .o_ems_bar_high { background: #e08a00; }
+    .o_ems_bar_over { background: #c0392b; }
+    .o_ems_bar_label { font-size: .7rem; color: #667; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .o_ems_attention { display: flex; gap: 8px; padding: 6px 4px; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,.05);
+        &:hover { background: rgba(0,0,0,.04); } }
+    .o_ems_dot { flex: 0 0 10px; height: 10px; margin-top: 6px; border-radius: 50%; }
+    .o_ems_dot_warning { background: #e08a00; }
+    .o_ems_dot_critical { background: #c0392b; }
+    .o_ems_status_row { padding: 4px 0; }
+}

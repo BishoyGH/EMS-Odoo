@@ -43,6 +43,22 @@ class TestEmsFlow(TransactionCase):
         self.assertEqual([r['id'] for r in data['rows']], emp.ids)
         self.assertEqual(len(data['weeks']), 7)
 
+    def test_dashboard_percent_mode_and_action_plan_export(self):
+        data = self.env['ems.planning.dashboard'].get_data()
+        self.assertIn('attention', data)
+        self.assertEqual(len(data['weeks']), 12)
+        emp = self.env['hr.employee'].create({'name': 'Pct Test', 'ems_hours_week': 40})
+        proj = self.env['project.project'].create({'name': 'Pct Project'})
+        alloc = self.env['ems.allocation'].create({
+            'name': 'X', 'employee_id': emp.id, 'project_id': proj.id,
+            'date_from': '2099-01-05', 'date_to': '2099-01-09', 'hours_per_day': 8})
+        self.assertEqual(alloc.engagement_pct, 100.0)
+        alloc.engagement_pct = 50
+        self.assertEqual(alloc.hours_per_day, 4.0)
+        wiz = self.env['ems.weekly.plan.wizard'].create({'week_start': '2099-01-05'})
+        wiz.action_export_xlsx()
+        self.assertTrue(wiz.file)
+
     def test_proposal_revisions_and_project(self):
         lead = self.env['crm.lead'].create({'name': 'Bid', 'type': 'opportunity', 'partner_id': self.client.id})
         self.assertTrue(lead.ems_number)

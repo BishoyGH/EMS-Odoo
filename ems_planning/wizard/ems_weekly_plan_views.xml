@@ -5,9 +5,10 @@
         <field name="model">ems.weekly.plan.wizard</field>
         <field name="arch" type="xml">
             <form>
-                <group><field name="week_start"/></group>
+                <group><field name="week_start"/><field name="filename" invisible="1"/><field name="file" filename="filename" invisible="not file"/></group>
                 <footer>
                     <button name="action_print" string="Print Weekly Plan" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button name="action_export_xlsx" string="Export Excel" type="object"/>
                     <button string="Cancel" special="cancel" data-hotkey="x"/>
                 </footer>
             </form>

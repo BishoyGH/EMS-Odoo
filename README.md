@@ -48,6 +48,12 @@ Open EMS Data Migration, choose the backup file and run. The import is idempoten
 
 PO, LOA, offer letter, customer statement and weekly action plan share one EMS letterhead (`ems_base.ems_report_page`) laid out after the exe printouts. Salary lines on the offer letter only print for the Rates Manager group.
 
+## Custom pages
+
+- **Dashboard** (Project > EMS Planning): KPI tiles, weekly load vs capacity, load by person today, projects by status and the "Attention needed" list (overdue, unscheduled, no resources).
+- **Planner**: daily, weekly or monthly load heat map with a team filter.
+- **Allocations** can be entered in hours per day or % of time. **Weekly Plan** prints a PDF or exports the action plan to Excel.
+
 ## Known gaps against the exe and screenshots
 
 Nothing from the Resource Planner screenshots is left out on purpose except a custom Gantt: use the native Enterprise Gantt on projects and tasks. Still to confirm with EMS: the meaning of the `367` prefix in the legacy PO file name, and how to treat the 30 stray unpaid legacy invoices. See [docs/CLIENT_INTENT.md](docs/CLIENT_INTENT.md).

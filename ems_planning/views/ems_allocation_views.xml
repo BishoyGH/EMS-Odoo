@@ -7,7 +7,7 @@
             <list decoration-danger="overbooked" decoration-muted="tentative">
                 <field name="employee_id"/><field name="project_id"/><field name="service_id" optional="show"/>
                 <field name="name"/><field name="date_from"/><field name="date_to"/>
-                <field name="hours_per_day"/><field name="days"/><field name="hours" sum="Total"/>
+                <field name="hours_per_day"/><field name="engagement_pct"/><field name="days"/><field name="hours" sum="Total"/>
                 <field name="cost" sum="Total" groups="ems_base.group_ems_rates"/>
                 <field name="tentative"/><field name="overbooked" column_invisible="1"/>
             </list>
@@ -28,7 +28,7 @@
                             <field name="service_id"/><field name="milestone_id"/><field name="task_id"/><field name="overbooked" invisible="1"/>
                         </group>
                         <group>
-                            <field name="date_from"/><field name="date_to"/><field name="hours_per_day"/>
+                            <field name="date_from"/><field name="date_to"/><field name="hours_per_day"/><field name="engagement_pct"/>
                             <field name="tentative"/><field name="days"/><field name="hours"/>
                             <field name="cost" groups="ems_base.group_ems_rates"/>
                         </group>
