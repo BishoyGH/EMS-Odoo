@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.addons.ems_base.tools.config import get_config
 
 
 class HrEmployee(models.Model):
@@ -35,7 +36,7 @@ class HrEmployee(models.Model):
     def _ems_capacity_week(self):
         """Weekly capacity in hours; 0 on the employee means the company default."""
         self.ensure_one()
-        default = float(self.env['ir.config_parameter'].sudo().get_param('ems.default_hours_week') or 40.0)
+        default = float(get_config(self.env, 'ems.default_hours_week') or 40.0)
         return self.ems_hours_week or default
 
     def _ems_cost_per_hour(self):

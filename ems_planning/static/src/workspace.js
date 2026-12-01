@@ -5,9 +5,23 @@ import { useService } from "@web/core/utils/hooks";
 const { Component, onWillStart } = owl;
 const makeState = (value) => (owl.proxy ? owl.proxy(value) : owl.useState(value));
 
+// Odoo 20 (OWL 3) declares props through useProps; Odoo 19 (OWL 2) through static props.
+const actionProps = () => {
+    const t = owl.t;
+    return owl.useProps({
+        action: t.object(),
+        actionId: t.number().optional(),
+        className: t.string().optional(),
+        globalState: t.object().optional(),
+        state: t.object().optional(),
+        resId: t.or([t.number(), t.boolean()]).optional(),
+        updateActionState: t.function().optional(),
+    });
+};
+
 export class EmsWorkspace extends Component {
     static template = "ems_planning.Workspace";
-    static props = ["*"];
+    props = owl.useProps ? actionProps() : this.props;
 
     setup() {
         this.orm = useService("orm");
@@ -64,6 +78,10 @@ export class EmsWorkspace extends Component {
             { onClose: () => this.select(this.state.current.id) }
         );
     }
+}
+
+if (!owl.useProps) {
+    EmsWorkspace.props = ["*"];
 }
 
 registry.category("actions").add("ems_workspace", EmsWorkspace);

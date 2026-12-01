@@ -6,6 +6,20 @@ const { Component, onWillStart } = owl;
 // Odoo 19 (OWL 2) has useState, Odoo 20 (OWL 3) has proxy: support both.
 const makeState = (value) => (owl.proxy ? owl.proxy(value) : owl.useState(value));
 
+// Odoo 20 (OWL 3) declares props through useProps; Odoo 19 (OWL 2) through static props.
+const actionProps = () => {
+    const t = owl.t;
+    return owl.useProps({
+        action: t.object(),
+        actionId: t.number().optional(),
+        className: t.string().optional(),
+        globalState: t.object().optional(),
+        state: t.object().optional(),
+        resId: t.or([t.number(), t.boolean()]).optional(),
+        updateActionState: t.function().optional(),
+    });
+};
+
 const COUNTS = {
     day: [14, 28, 42],
     week: [4, 8, 12],
@@ -15,7 +29,7 @@ const STEP = { day: 7, week: 1, month: 1 };
 
 export class EmsPlanner extends Component {
     static template = "ems_planning.Planner";
-    static props = ["*"];
+    props = owl.useProps ? actionProps() : this.props;
 
     setup() {
         this.orm = useService("orm");
@@ -172,6 +186,10 @@ export class EmsPlanner extends Component {
             { onClose: () => this.load() }
         );
     }
+}
+
+if (!owl.useProps) {
+    EmsPlanner.props = ["*"];
 }
 
 registry.category("actions").add("ems_planner", EmsPlanner);

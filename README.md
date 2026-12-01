@@ -20,6 +20,11 @@ EMS menus sit inside the native apps (CRM, Purchase, Accounting, Project, Employ
 | `ems_migration` | | Re-runnable import of the exe `.dat` backup and a data-issues report |
 | `ems_erp` | | Meta module that installs all of the above and holds the integration tests |
 
+## Tested versions
+
+Installed with demo data and the full test suite (including the planner drag-and-drop browser tour) on:
+Odoo Community 19.0 and Community 20.0 (GitHub branches), and Enterprise 19.0+e (the uploaded package). The modules depend only on Community apps (base, mail, contacts, project, account, crm, purchase, hr, hr_holidays, product), so Enterprise adds nothing required. The native Gantt and task dependencies mentioned above are Enterprise features and are optional.
+
 ## Install
 
 Requires Odoo 20.0 (Python 3.12+, PostgreSQL 16+).

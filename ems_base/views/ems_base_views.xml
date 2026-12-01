@@ -9,7 +9,7 @@
             <list string="Documents" editable="bottom">
                 <field name="ems_category"/>
                 <field name="name"/>
-                <field name="datas" filename="name" widget="binary"/>
+                <field name="raw" filename="name" widget="binary"/>
                 <field name="description" string="Note" optional="show"/>
                 <field name="create_date" string="Added" readonly="1"/>
                 <field name="create_uid" string="Added By" optional="hide" readonly="1"/>

@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.ems_base.tools.config import get_config
 
 
 class PurchaseOrder(models.Model):
@@ -66,7 +67,6 @@ class PurchaseOrder(models.Model):
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
-        icp = self.env['ir.config_parameter'].sudo()
         mapping = {
             'ems_governing_law': 'ems.loa.governing_law', 'ems_forum': 'ems.loa.forum',
             'ems_liability_cap': 'ems.loa.liability_cap', 'ems_insurance': 'ems.loa.insurance',
@@ -74,7 +74,7 @@ class PurchaseOrder(models.Model):
         }
         for fname, key in mapping.items():
             if fname in fields_list:
-                val = icp.get_param(key)
+                val = get_config(self.env, key)
                 if val:
                     res[fname] = val
         if 'ems_terms' in fields_list:

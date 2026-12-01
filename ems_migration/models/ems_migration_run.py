@@ -587,9 +587,9 @@ class EmsMigrationRun(models.Model):
                 'description': _s(r['description']) or ('Legacy path: %s' % r['store_fname'] if _s(r['store_fname']) else False),
             }
             if isinstance(data, bytes):
-                vals['datas'] = base64.b64encode(data).decode()
+                vals['raw'] = data
             elif isinstance(data, str) and data:
-                vals['datas'] = data
+                vals['raw'] = base64.b64decode(data)
             else:
                 self._issue(_('Attachment "%s" has no file content in the backup (legacy path %s): copy it manually.') % (
                     r['name'], r['store_fname']), '4_low', 'attachment_missing')

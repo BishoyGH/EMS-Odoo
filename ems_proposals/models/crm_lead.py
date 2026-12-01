@@ -1,4 +1,3 @@
-import base64
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -131,7 +130,7 @@ class CrmLead(models.Model):
         filename = 'Proposal %s.docx' % (self.ems_number or self.id)
         doc = self.env['ir.attachment'].create({
             'name': filename, 'ems_category': 'proposal',
-            'datas': base64.b64encode(build_docx(blocks)).decode(),
+            'raw': build_docx(blocks),
             'res_model': self._name, 'res_id': self.id,
         })
         return {'type': 'ir.actions.act_url', 'target': 'self',
