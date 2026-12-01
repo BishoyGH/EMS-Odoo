@@ -22,7 +22,7 @@ EMS menus sit inside the native apps (CRM, Purchase, Accounting, Project, Employ
 
 ## Screenshots
 
-`screenshots/odoo20_community/` has every EMS screen (51 images, tabs included) on Community 20 with the exe-based demo data. `screenshots/odoo19_enterprise/` has the earlier main-flow set on Enterprise 19.
+`screenshots/` has every EMS screen (51 images, tabs included) as it looks in the current build, taken on Community 20 with the exe-based demo data.
 
 ## Tested versions
 
