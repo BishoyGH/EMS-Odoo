@@ -95,13 +95,21 @@ class PurchaseOrder(models.Model):
         for line in self.order_line:
             line.tax_ids = tax
 
+    def _ems_next_loa_ref(self):
+        """Exe pattern: <project code>_LOA_<running no. in the project>_R<revision>, e.g. 26-1104_LOA_0001_R0."""
+        self.ensure_one()
+        code = self.ems_project_id.ems_code or 'EMS'
+        domain = [('ems_loa_ref', '!=', False), ('ems_project_id', '=', self.ems_project_id.id)]
+        count = self.sudo().with_context(active_test=False).search_count(domain)
+        return '%s_LOA_%04d_R%d' % (code, count + 1, self.ems_loa_revision or 0)
+
     def action_issue_loa(self):
         """Issue for signature: number the LOA and mark the order as sent."""
         for po in self:
             if po.state != 'draft':
                 raise UserError(_('Only draft orders can be issued for signature.'))
             if not po.ems_loa_ref:
-                po.ems_loa_ref = self.env['ir.sequence'].next_by_code('ems.loa') or '/'
+                po.ems_loa_ref = po._ems_next_loa_ref()
             po.ems_loa_date = po.ems_loa_date or fields.Date.context_today(po)
             po.state = 'sent'
 

@@ -3,7 +3,7 @@ import io
 
 import xlsxwriter
 
-from odoo import fields, models, _
+from odoo import fields, models
 
 COLUMNS = [
     ('PO No.', lambda po: po.name),

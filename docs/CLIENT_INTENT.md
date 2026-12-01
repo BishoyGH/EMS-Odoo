@@ -56,10 +56,10 @@ These came from the client's Excel files or the functional specification built f
 
 ## Open questions (the exe does not settle them)
 
-1. **PO and LOA numbers.** The data uses `36726-1104_PO_0001_R0` and `36726-1104_LOA_0001_R0`, while the settings table says prefixes `EMS-PO` and `EMS-LOA`. The repo issues `EMS-LOA-<year>-0001`. What is the `367` before the project code, and should the revision `R0` be part of the number?
+1. **PO and LOA numbers (decided).** The data uses `36726-1104_PO_0001_R0` and `36726-1104_LOA_0001_R0`. The meaning of the leading `367` is unknown, so the LOA number is now `<project code>_LOA_<running no. in the project>_R<revision>` (for example `26-1104_LOA_0001_R0`). The PO keeps the native Odoo number. Confirm with EMS if the `367` prefix matters.
 2. **Resource Planner screens.** The screenshots show teams with a lead and members, position and office on the roster, a stage / task / sub-task / milestone tree with predecessors, priority, business line, a portfolio Gantt and a load heat map by day, week or month. The 2.6.1 register schema only has services, milestones and allocations. Is the Resource Planner a separate program the client still uses, and which of these screens must the ERP have? Nothing from these screens was built on a guess.
 3. **Cost-rate formula.** The roster screen says rate = monthly package x overhead / (hours per week x 4.2) and charge-out = rate x (1 + margin), with overhead and margin per position in Settings. Is overhead a percentage or a multiplier, and is margin per grade or per position?
-4. **Proposal numbering.** `x_seq` is described as "running number of the category". Do 3rd Party and Design have separate counters, or one counter? The numbers in the data run P24100 to P26466 across years.
+4. **Proposal numbering (decided).** One counter, `P` + year + running number that continues across years, as in the data. Separate counters per category can be added if EMS confirms.
 5. **PO without a project.** The exe allows it. Is that always an office purchase, or can a project be added later?
 6. **Invoicing rule.** The exe links an invoice to a stage and tracks progress, but nothing in the data shows a rule that blocks invoicing. Is there one?
 7. **Proposal "completed".** The exe has both "won" and "completed". Odoo CRM has one won stage, so both import as Won. Does "completed" need its own stage?

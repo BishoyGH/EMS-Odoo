@@ -6,7 +6,6 @@
     'depends': ['ems_base', 'purchase', 'project', 'account'],
     'data': [
         'security/ir.access.csv',
-        'data/ir_sequence_data.xml',
         'data/product_data.xml',
         'data/ems_loa_clause_data.xml',
         'data/ems_loa_defaults.xml',
