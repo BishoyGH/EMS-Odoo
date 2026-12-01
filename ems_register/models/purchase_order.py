@@ -74,7 +74,7 @@ class PurchaseOrder(models.Model):
         }
         for fname, key in mapping.items():
             if fname in fields_list:
-                val = icp.get_str(key)
+                val = icp.get_param(key)
                 if val:
                     res[fname] = val
         if 'ems_terms' in fields_list:
@@ -141,6 +141,11 @@ class PurchaseOrder(models.Model):
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
+    def _ems_uom_name(self):
+        self.ensure_one()
+        uom = self.uom_id if 'uom_id' in self._fields else self.product_uom_id
+        return uom.name or ''
+
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
@@ -149,8 +154,9 @@ class PurchaseOrderLine(models.Model):
             product = self.env.ref('ems_register.product_subconsultancy', raise_if_not_found=False)
             if product:
                 res['product_id'] = product.product_variant_id.id
-                if 'uom_id' in fields_list and not res.get('uom_id'):
-                    res['uom_id'] = product.uom_id.id
+                uom_field = 'uom_id' if 'uom_id' in self._fields else 'product_uom_id'  # Odoo 20 / 19
+                if uom_field in fields_list and not res.get(uom_field):
+                    res[uom_field] = product.uom_id.id
         return res
 
 

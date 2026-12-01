@@ -1,6 +1,6 @@
 {
     'name': 'EMS ERP',
-    'version': '20.0.1.0.0',
+    'version': '1.0.0',
     'category': 'Services/EMS',
     'summary': 'Installs the full EMS suite: proposals, register, payments, services, planning, people',
     'assets': {'web.assets_tests': ['ems_erp/static/tests/tours/*']},

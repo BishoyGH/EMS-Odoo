@@ -1,11 +1,10 @@
 {
     'name': 'EMS People',
-    'version': '20.0.1.0.0',
+    'version': '1.0.0',
     'category': 'Human Resources',
     'summary': 'EMS Resources & HR: grades and rates, employees, offer letters, onboarding, roles',
     'depends': ['ems_base', 'hr', 'hr_holidays'],
     'data': [
-        'security/ir.access.csv',
         'data/ir_sequence_data.xml',
         'views/ems_grade_views.xml',
         'views/hr_employee_views.xml',
@@ -17,6 +16,7 @@
     ],
     'demo': ['demo/ems_people_demo.xml'],
     'author': 'EMS',
+    'post_init_hook': 'post_init',
     'license': 'LGPL-3',
     'application': True,
 }

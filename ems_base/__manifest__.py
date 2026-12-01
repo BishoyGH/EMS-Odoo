@@ -1,6 +1,6 @@
 {
     'name': 'EMS Base',
-    'version': '20.0.1.0.0',
+    'version': '1.0.0',
     'category': 'Services/EMS',
     'summary': 'EMS shared foundation: security groups, partner and project extensions',
     'depends': ['base', 'mail', 'contacts', 'project', 'account'],

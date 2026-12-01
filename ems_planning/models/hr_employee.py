@@ -34,6 +34,14 @@ class HrEmployee(models.Model):
         tz = ZoneInfo(employee.tz or calendar.tz or 'UTC')
         start = datetime.combine(date_from, time.min, tzinfo=tz)
         end = datetime.combine(date_to, time.max, tzinfo=tz)
-        intervals = calendar._work_intervals_batch(
-            start, end, resources_per_tz={tz: employee.resource_id})[employee.resource_id.id]
+        try:  # Odoo 20 signature
+            intervals = calendar._work_intervals_batch(
+                start, end, resources_per_tz={tz: employee.resource_id})[employee.resource_id.id]
+        except TypeError:  # Odoo 19 signature
+            import pytz
+            ptz = pytz.timezone(tz.key)
+            intervals = calendar._work_intervals_batch(
+                ptz.localize(datetime.combine(date_from, time.min)),
+                ptz.localize(datetime.combine(date_to, time.max)),
+                resources=employee.resource_id, tz=ptz)[employee.resource_id.id]
         return len({interval[0].astimezone(tz).date() for interval in intervals})
