@@ -2,6 +2,7 @@
 <odoo>
     <menuitem id="menu_ems_planning_root" name="EMS Planning" sequence="50" parent="project.menu_main_pm" groups="ems_base.group_ems_user"/>
     <menuitem id="menu_ems_plan_dashboard" name="Dashboard" parent="menu_ems_planning_root" action="action_ems_dashboard" sequence="1"/>
+    <menuitem id="menu_ems_plan_workspace" name="Projects Workspace" parent="menu_ems_planning_root" action="action_ems_workspace" sequence="2"/>
     <menuitem id="menu_ems_plan_grid" name="Planner" parent="menu_ems_planning_root" action="action_ems_planner_grid" sequence="5"/>
     <menuitem id="menu_ems_plan_planner" name="Calendar" parent="menu_ems_planning_root" action="action_ems_planner" sequence="10"/>
     <menuitem id="menu_ems_plan_weekly" name="Weekly Plan" parent="menu_ems_planning_root" action="action_ems_weekly_plan" sequence="20"/>

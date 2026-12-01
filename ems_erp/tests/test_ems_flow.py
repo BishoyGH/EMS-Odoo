@@ -55,6 +55,10 @@ class TestEmsFlow(TransactionCase):
         self.assertEqual(alloc.engagement_pct, 100.0)
         alloc.engagement_pct = 50
         self.assertEqual(alloc.hours_per_day, 4.0)
+        ws = self.env['ems.planning.dashboard'].get_project_workspace(proj.id)
+        self.assertEqual(ws['tiles']['bookings'], 1)
+        self.assertTrue(1 <= ws['risk'] <= 5)
+        self.assertTrue(self.env['ems.planning.dashboard'].get_projects())
         wiz = self.env['ems.weekly.plan.wizard'].create({'week_start': '2099-01-05'})
         wiz.action_export_xlsx()
         self.assertTrue(wiz.file)

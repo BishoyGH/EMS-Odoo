@@ -132,3 +132,22 @@
     .o_ems_dot_critical { background: #c0392b; }
     .o_ems_status_row { padding: 4px 0; }
 }
+
+.o_ems_workspace {
+    width: 100%; height: 100%; overflow: auto; background: var(--body-bg, #f6f7f9); padding: 16px 20px 40px;
+    .o_ems_ws_wrap { display: flex; flex-direction: row; align-items: flex-start; gap: 20px; }
+    .o_ems_ws_list { flex: 0 0 300px; background: var(--card-bg, #fff); border: 1px solid rgba(0,0,0,.08); border-radius: 8px; padding: 12px; max-height: 90vh; overflow: auto; }
+    .o_ems_ws_item { padding: 6px 8px; border-radius: 4px; cursor: pointer; &:hover { background: rgba(0,0,0,.04); } }
+    .o_ems_ws_active { background: rgba(37, 99, 201, .12); }
+    .o_ems_ws_main { flex: 1 1 auto; min-width: 0; }
+    .o_ems_ws_head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; h1 { font-size: 1.5rem; font-weight: 600; margin: 0; } }
+    .o_ems_ws_table { background: var(--card-bg, #fff); }
+    .o_ems_ws_click { cursor: pointer; &:hover { background: rgba(0,0,0,.04); } }
+    .o_ems_dash_h { font-size: 1.05rem; font-weight: 600; margin: 22px 0 8px; border-bottom: 1px solid rgba(0,0,0,.1); padding-bottom: 4px; }
+    .o_ems_tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .o_ems_tile { display: flex; flex-direction: column; background: var(--card-bg, #fff); border: 1px solid rgba(0,0,0,.08);
+        border-left: 4px solid #2563c9; border-radius: 6px; padding: 8px 12px;
+        span { font-size: .8rem; color: #667; } b { font-size: 1.6rem; line-height: 1.2; } small { color: #889; } }
+    .o_ems_tile_green { border-left-color: #1b9a5a; }
+    .o_ems_tile_orange { border-left-color: #e08a00; }
+}

@@ -46,7 +46,7 @@
                 <div t-if="!d.attention.length" class="text-muted">Nothing needs attention.</div>
                 <div t-foreach="d.attention" t-as="a" t-key="a.id" class="o_ems_attention" t-on-click="() => this.openProject(a)">
                     <span t-attf-class="o_ems_dot o_ems_dot_{{ a.level }}"/>
-                    <div><b><t t-out="a.code"/> <t t-out="a.name"/></b><div class="text-muted small" t-out="a.reason"/></div>
+                    <div><b><t t-out="a.code"/> <t t-out="a.name"/></b> <span class="badge text-bg-light" title="Risk 1 (low) to 5 (high)">Risk <t t-out="a.risk"/></span><div class="text-muted small" t-out="a.reason"/></div>
                 </div>
             </div>
             </div>
