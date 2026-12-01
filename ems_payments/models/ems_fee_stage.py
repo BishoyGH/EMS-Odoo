@@ -10,16 +10,16 @@ class EmsFeeStage(models.Model):
 
     project_id = fields.Many2one('project.project', required=True, ondelete='cascade', index=True)
     sequence = fields.Integer(default=10)
-    phase = fields.Char()
-    name = fields.Char('Stage', required=True)
-    trigger = fields.Char('Trigger Evidence')
-    basis = fields.Selection([('percent', '% of contract'), ('fixed', 'Fixed amount')], default='percent', required=True)
-    percent = fields.Float('%')
+    phase = fields.Char(help='Heading the stage belongs to, for example "Concept stage" or "Detail design".')
+    name = fields.Char('Stage', required=True,
+                       help='What the payment is for, for example "Upon submission of the schematic design".')
+    percent = fields.Float('%', help='Share of the basis that this stage pays.')
     currency_id = fields.Many2one(related='project_id.ems_currency_id', store=True)
-    amount = fields.Monetary(compute='_compute_amount', store=True, readonly=False)
-    progress = fields.Float('Progress %')
-    eligible = fields.Boolean('Eligible to Invoice', tracking=True,
-                              help='Tick when the trigger evidence has been received and approved.')
+    basis = fields.Monetary(
+        'Basis', help='Amount the percentage applies to, usually the value of the phase. '
+                      'Leave 0 to apply the percentage to the whole project contract value.')
+    amount = fields.Monetary('Amount (ex VAT)', compute='_compute_amount', store=True, readonly=False)
+    progress = fields.Float('Progress %', help='Share of the stage that has been completed.')
     invoice_ids = fields.One2many('account.move', 'ems_fee_stage_id', string='Invoices')
     invoiced_amount = fields.Monetary(compute='_compute_invoiced', store=False)
     state = fields.Selection([('todo', 'To Invoice'), ('invoiced', 'Invoiced')],
@@ -28,8 +28,8 @@ class EmsFeeStage(models.Model):
     @api.depends('basis', 'percent', 'project_id.ems_contract_value')
     def _compute_amount(self):
         for rec in self:
-            if rec.basis == 'percent':
-                rec.amount = rec.project_id.ems_contract_value * rec.percent / 100.0
+            base = rec.basis or rec.project_id.ems_contract_value
+            rec.amount = base * rec.percent / 100.0
 
     @api.depends('invoice_ids.state', 'invoice_ids.amount_untaxed')
     def _compute_invoiced(self):
@@ -38,17 +38,8 @@ class EmsFeeStage(models.Model):
             rec.invoiced_amount = sum(live.mapped('amount_untaxed'))
             rec.state = 'invoiced' if live else 'todo'
 
-    def action_create_milestones(self):
-        """Create one project milestone per fee stage that has none yet (same name and project)."""
-        Milestone = self.env['project.milestone']
-        for rec in self:
-            if not Milestone.search_count([('project_id', '=', rec.project_id.id), ('name', '=', rec.name)]):
-                Milestone.create({'project_id': rec.project_id.id, 'name': rec.name})
-
     def action_invoice_stage(self):
         self.ensure_one()
-        if not self.eligible:
-            raise UserError(_('This stage is not marked eligible: trigger evidence is required before invoicing.'))
         if self.state == 'invoiced':
             raise UserError(_('This stage already has an invoice.'))
         project = self.project_id

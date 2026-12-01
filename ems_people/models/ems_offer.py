@@ -1,4 +1,3 @@
-import base64
 
 from odoo import api, fields, models, _
 from odoo.tools import html2plaintext
@@ -138,7 +137,7 @@ class EmsOffer(models.Model):
         self.ensure_one()
         attachment = self.env['ir.attachment'].create({
             'name': '%s.docx' % self.name.replace('/', '-'),
-            'datas': base64.b64encode(build_docx(self._ems_docx_blocks())).decode(),
+            'raw': build_docx(self._ems_docx_blocks()),
             'res_model': self._name, 'res_id': self.id,
             'mimetype': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         })

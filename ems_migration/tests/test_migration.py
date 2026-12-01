@@ -31,7 +31,7 @@ class TestEmsMigration(TransactionCase):
                      "x_awarded_value, currency_id) VALUES (1, 'P99001', 1, 'Design', 'Legacy Tower', 1, 'won', 100000, 0, 'AED')")
         conn.execute("INSERT INTO crm_lead(id, x_number, x_seq, x_category, name, partner_id, stage, expected_revenue, "
                      "x_awarded_value, currency_id) VALUES (2, 'P99002', 2, 'Design', 'Legacy Tower', 1, 'lost', 5000, 0, 'AED')")
-        conn.execute("INSERT INTO crm_lead_revision(id, lead_id, revision, date, amount) VALUES (1, 1, 'R00', '2025-01-01', 100000)")
+        conn.execute("INSERT INTO crm_lead_revision(id, lead_id, revision, date, amount) VALUES (1, 1, 0, '2025-01-01', 100000)")
         conn.execute("INSERT INTO project_project(id, x_code, name, partner_id, x_contract_value, stage, active) "
                      "VALUES (1, '25-9001', 'Legacy Tower Project', 1, 100000, 'In Progress', 1)")
         conn.execute("INSERT INTO x_fee_stage(id, project_id, sequence, name, percent, basis, amount) "
@@ -89,24 +89,3 @@ class TestEmsMigration(TransactionCase):
         self.assertEqual(self.env['account.move'].search_count([('ems_project_id', '=', project.id)]), 2)
         self.assertEqual(self.env['crm.lead'].with_context(active_test=False).search_count(
             [('ems_number', 'in', ('P99001', 'P99002'))]), 2)
-
-    def test_excel_import_templates(self):
-        wizard = self.env['ems.import.wizard'].create({'kind': 'fee_stages'})
-        wizard.action_download_template()
-        self.assertTrue(wizard.template_file)
-        project = self.env['project.project'].create({'name': 'Import Project', 'ems_contract_value': 200000})
-        import io
-
-        import xlsxwriter
-        buf = io.BytesIO()
-        wb = xlsxwriter.Workbook(buf, {'in_memory': True})
-        ws = wb.add_worksheet('Milestones and Revenue')
-        for col, head in enumerate(['Project Code *', 'Stage *', 'Trigger Evidence', 'Percent', 'Fixed Amount']):
-            ws.write(0, col, head)
-        ws.write_row(1, 0, [project.ems_code, 'M1', 'Acceptance AND NTP', 0.25])
-        ws.write_row(2, 0, ['UNKNOWN', 'M2', 'x', 0.5])
-        wb.close()
-        wizard.write({'file': base64.b64encode(buf.getvalue()).decode(), 'filename': 'fees.xlsx'})
-        wizard.action_import()
-        self.assertEqual(project.ems_fee_stage_ids.amount, 50000)
-        self.assertIn('1 rows imported, 1 rows rejected', wizard.result)

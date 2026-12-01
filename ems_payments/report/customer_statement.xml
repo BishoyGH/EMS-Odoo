@@ -39,7 +39,7 @@
                     </table>
                     <p>Please remit to <span t-out="env.company.name"/>
                         <t t-set="bank" t-value="env.company.partner_id.bank_ids[:1]"/>
-                        <t t-if="bank"> · Bank: <span t-out="bank.bank_name"/> · IBAN: <span t-out="bank.account_number"/></t>
+                        <t t-if="bank"> · Bank: <span t-out="bank.bank_name"/> · IBAN: <span t-out="bank._ems_account_number()"/></t>
                         · quoting the invoice numbers.</p>
                 </t>
             </t>

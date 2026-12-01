@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- LOA defaults as set up in the exe (editable under Settings). -->
+    <record id="param_loa_governing_law" model="ir.config_parameter"><field name="key">ems.loa.governing_law</field><field name="value">Federal laws of the United Arab Emirates as applied in the Emirate of Dubai</field></record>
+    <record id="param_loa_forum" model="ir.config_parameter"><field name="key">ems.loa.forum</field><field name="value">Courts of Dubai (onshore)</field></record>
+    <record id="param_loa_liability_cap" model="ir.config_parameter"><field name="key">ems.loa.liability_cap</field><field name="value">Total liability capped at 100% of the fee, except as stated in the Liability clause</field></record>
+    <record id="param_loa_insurance" model="ir.config_parameter"><field name="key">ems.loa.insurance</field><field name="value">Professional indemnity insurance of not less than AED 1,000,000 per claim, maintained for 3 years after completion</field></record>
+    <record id="param_loa_delay_damages" model="ir.config_parameter"><field name="key">ems.loa.delay_damages</field><field name="value">Not selected</field></record>
+</odoo>

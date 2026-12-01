@@ -15,7 +15,7 @@ class EmsAddRevisionWizard(models.TransientModel):
         res = super().default_get(fields_list)
         lead = self.env['crm.lead'].browse(res.get('lead_id') or self.env.context.get('default_lead_id'))
         if lead and 'revision' in fields_list:
-            res['revision'] = 'R%02d' % lead.ems_revision_count
+            res['revision'] = 'R%d' % lead.ems_revision_count
         return res
 
     def action_confirm(self):

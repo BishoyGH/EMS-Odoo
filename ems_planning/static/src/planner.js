@@ -1,20 +1,47 @@
-import { Component, onWillStart, proxy, useProps } from "@odoo/owl";
+import * as owl from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+
+const { Component, onWillStart } = owl;
+// Odoo 19 (OWL 2) has useState, Odoo 20 (OWL 3) has proxy: support both.
+const makeState = (value) => (owl.proxy ? owl.proxy(value) : owl.useState(value));
+
+// Odoo 20 (OWL 3) declares props through useProps; Odoo 19 (OWL 2) through static props.
+const actionProps = () => {
+    const t = owl.t;
+    return owl.useProps({
+        action: t.object(),
+        actionId: t.number().optional(),
+        className: t.string().optional(),
+        globalState: t.object().optional(),
+        state: t.object().optional(),
+        resId: t.or([t.number(), t.boolean()]).optional(),
+        updateActionState: t.function().optional(),
+    });
+};
+
+const COUNTS = {
+    day: [14, 28, 42],
+    week: [4, 8, 12],
+    month: [3, 6, 12],
+};
+const STEP = { day: 7, week: 1, month: 1 };
 
 export class EmsPlanner extends Component {
     static template = "ems_planning.Planner";
-    props = useProps(standardActionServiceProps);
+    props = owl.useProps ? actionProps() : this.props;
 
     setup() {
         this.orm = useService("orm");
         this.actionService = useService("action");
-        this.state = proxy({
+        this.counts = COUNTS;
+        this.state = makeState({
             data: null,
             loading: true,
             start: false,
-            weeks: 8,
+            granularity: "week",
+            count: 8,
+            teamId: false,
             dragId: null,
             dragWeek: null,
             overKey: null,
@@ -26,16 +53,23 @@ export class EmsPlanner extends Component {
         this.state.loading = true;
         this.state.data = await this.orm.call("ems.allocation", "get_planner_data", [
             this.state.start || false,
-            this.state.weeks,
+            this.state.count,
+            this.state.teamId || false,
+            this.state.granularity,
         ]);
         this.state.start = this.state.data.start;
         this.state.loading = false;
     }
 
-    shift(weeks) {
+    shift(direction) {
         // UTC on purpose: a local-time date would drift a day in time zones ahead of UTC
         const date = new Date(this.state.start + "T00:00:00Z");
-        date.setUTCDate(date.getUTCDate() + weeks * 7);
+        const g = this.state.granularity;
+        if (g === "month") {
+            date.setUTCMonth(date.getUTCMonth() + direction * STEP.month);
+        } else {
+            date.setUTCDate(date.getUTCDate() + direction * STEP[g] * (g === "week" ? 7 : 1));
+        }
         this.state.start = date.toISOString().slice(0, 10);
         return this.load();
     }
@@ -45,9 +79,25 @@ export class EmsPlanner extends Component {
         return this.load();
     }
 
-    setWeeks(weeks) {
-        this.state.weeks = weeks;
+    setCount(count) {
+        this.state.count = count;
         return this.load();
+    }
+
+    setGranularity(granularity) {
+        this.state.granularity = granularity;
+        this.state.count = COUNTS[granularity][1];
+        this.state.start = false;
+        return this.load();
+    }
+
+    setTeam(teamId) {
+        this.state.teamId = teamId ? parseInt(teamId) : false;
+        return this.load();
+    }
+
+    get canDrag() {
+        return this.state.granularity === "week";
     }
 
     chipStyle(chip) {
@@ -56,8 +106,14 @@ export class EmsPlanner extends Component {
     }
 
     loadClass(cell) {
+        if (cell.off) {
+            return "o_ems_load_off";
+        }
         if (cell.pct > 100) {
             return "o_ems_load_over";
+        }
+        if (cell.pct >= 100) {
+            return "o_ems_load_full";
         }
         if (cell.pct >= 80) {
             return "o_ems_load_high";
@@ -66,6 +122,9 @@ export class EmsPlanner extends Component {
     }
 
     onDragStart(ev, chip, week) {
+        if (!this.canDrag) {
+            return;
+        }
         this.state.dragId = chip.id;
         this.state.dragWeek = week;
         ev.dataTransfer.effectAllowed = "move";
@@ -127,6 +186,10 @@ export class EmsPlanner extends Component {
             { onClose: () => this.load() }
         );
     }
+}
+
+if (!owl.useProps) {
+    EmsPlanner.props = ["*"];
 }
 
 registry.category("actions").add("ems_planner", EmsPlanner);

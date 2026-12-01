@@ -1,5 +1,4 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
 
 
 class EmsPlanPersonWizard(models.TransientModel):
@@ -39,7 +38,7 @@ class EmsPlanPersonWizard(models.TransientModel):
                 booked = sum(self.env['ems.allocation'].search([
                     ('employee_id', '=', wiz.employee_id.id),
                     ('date_from', '<=', wiz.date_to), ('date_to', '>=', wiz.date_from)]).mapped('hours_per_day'))
-                capacity = (wiz.employee_id.ems_hours_week or 40.0) / 5.0
+                capacity = wiz.employee_id._ems_capacity_week() / 5.0
                 total = booked + wiz.hours_per_day
                 note = _('Already booked %(b).1f h/day + %(n).1f h/day = %(p).0f%% of a %(c).1f h day.',
                          b=booked, n=wiz.hours_per_day, p=total / capacity * 100.0 if capacity else 0.0, c=capacity)

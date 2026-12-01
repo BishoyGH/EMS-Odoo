@@ -9,16 +9,14 @@
                 <field name="project_id" optional="show"/>
                 <field name="phase"/>
                 <field name="name"/>
-                <field name="trigger"/>
-                <field name="basis"/>
                 <field name="percent"/>
+                <field name="basis" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="amount" sum="Total"/>
                 <field name="progress"/>
-                <field name="eligible"/>
                 <field name="state" widget="badge"/>
                 <button name="action_invoice_stage" type="object" string="Invoice" icon="fa-file-text-o"
-                        invisible="state == 'invoiced' or not eligible"/>
+                        invisible="state == 'invoiced'"/>
             </list>
         </field>
     </record>
@@ -28,7 +26,6 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_create_milestones" string="Create Milestone" type="object"/>
                     <button name="action_invoice_stage" string="Invoice this Stage" type="object" class="btn-primary"
                             invisible="state == 'invoiced'"/>
                     <field name="state" widget="statusbar"/>
@@ -36,12 +33,12 @@
                 <sheet>
                     <group>
                         <group>
-                            <field name="project_id"/><field name="phase"/><field name="name"/><field name="trigger"/>
+                            <field name="project_id"/><field name="phase"/><field name="name"/>
                         </group>
                         <group>
-                            <field name="basis"/><field name="percent" invisible="basis != 'percent'"/>
-                            <field name="currency_id" invisible="1"/><field name="amount"/>
-                            <field name="progress"/><field name="eligible"/><field name="invoiced_amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="percent"/><field name="basis"/><field name="amount"/>
+                            <field name="progress"/><field name="invoiced_amount"/>
                         </group>
                     </group>
                 </sheet>

@@ -1,24 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <record id="fee_m1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_szr"/><field name="sequence">10</field><field name="name">M1 - Acceptance and NTP</field><field name="trigger">Acceptance of offer AND NTP</field><field name="percent">25</field></record>
-    <record id="fee_m2" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_szr"/><field name="sequence">20</field><field name="name">M2 - Scope and deliverables complete</field><field name="trigger">Completion of scope and deliverables</field><field name="percent">50</field></record>
-    <record id="fee_m3" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_szr"/><field name="sequence">30</field><field name="name">M3 - Authority approval</field><field name="trigger">Authority approval and design completion</field><field name="percent">25</field></record>
+    <!-- Fee stages as in the exe: a phase heading, what the payment is for, a percentage of the phase value (basis);
+         basis 0 means the percentage applies to the whole contract. -->
+    <record id="fee_alpha_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_alpha"/><field name="sequence">10</field><field name="phase">Concept stage</field><field name="name">Upon submission of the concept design</field><field name="percent">50</field><field name="basis">60000</field><field name="progress">100</field></record>
+    <record id="fee_alpha_2" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_alpha"/><field name="sequence">20</field><field name="phase">Concept stage</field><field name="name">Upon employer approval with comments</field><field name="percent">25</field><field name="basis">60000</field><field name="progress">100</field></record>
+    <record id="fee_alpha_3" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_alpha"/><field name="sequence">30</field><field name="phase">Concept stage</field><field name="name">Upon close-out of all comments</field><field name="percent">25</field><field name="basis">60000</field><field name="progress">100</field></record>
+    <record id="fee_alpha_4" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_alpha"/><field name="sequence">40</field><field name="phase">Schematic stage</field><field name="name">Upon submission of the schematic design</field><field name="percent">50</field><field name="basis">90000</field><field name="progress">60</field></record>
+    <record id="fee_alpha_5" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_alpha"/><field name="sequence">50</field><field name="phase">Schematic stage</field><field name="name">Upon employer approval with comments</field><field name="percent">25</field><field name="basis">90000</field><field name="progress">0</field></record>
+    <record id="fee_alpha_6" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_alpha"/><field name="sequence">60</field><field name="phase">Schematic stage</field><field name="name">Upon close-out of all comments</field><field name="percent">25</field><field name="basis">90000</field><field name="progress">0</field></record>
+    <record id="fee_alpha_7" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_alpha"/><field name="sequence">70</field><field name="phase">Detail design</field><field name="name">Upon completion of the detail design</field><field name="percent">20</field><field name="basis">150000</field><field name="progress">0</field></record>
+    <record id="fee_alpha_8" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_alpha"/><field name="sequence">80</field><field name="phase">Detail design</field><field name="name">Upon employer and authority approval of the detail design</field><field name="percent">80</field><field name="basis">150000</field><field name="progress">0</field></record>
+    <record id="fee_marina_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_marina"/><field name="sequence">10</field><field name="name">Concept design approved by client</field><field name="percent">20</field><field name="progress">100</field></record>
+    <record id="fee_marina_2" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_marina"/><field name="sequence">20</field><field name="name">Schematic design and authority submission</field><field name="percent">30</field><field name="progress">100</field></record>
+    <record id="fee_marina_3" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_marina"/><field name="sequence">30</field><field name="name">IFC drawings issued</field><field name="percent">50</field><field name="progress">10</field></record>
+    <record id="fee_palm_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_palm"/><field name="sequence">10</field><field name="name">Initial review comments issued</field><field name="percent">50</field><field name="progress">100</field></record>
+    <record id="fee_palm_2" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_palm"/><field name="sequence">20</field><field name="name">Final review certificate issued</field><field name="percent">50</field><field name="progress">30</field></record>
+    <record id="fee_hotel_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_hotel"/><field name="sequence">10</field><field name="name">Mobilisation</field><field name="percent">15</field><field name="progress">0</field></record>
 
-    <!-- Fee stages and client invoices (dates relative to install date; several overdue) -->
-    <record id="fee_marina_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_marina"/><field name="sequence">10</field><field name="name">M1 - Concept design</field><field name="trigger">Concept approved by client</field><field name="percent">20</field><field name="eligible" eval="True"/></record>
-    <record id="fee_marina_2" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_marina"/><field name="sequence">20</field><field name="name">M2 - Schematic and authority submission</field><field name="trigger">Authority submission acknowledged</field><field name="percent">30</field><field name="eligible" eval="True"/></record>
-    <record id="fee_marina_3" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_marina"/><field name="sequence">30</field><field name="name">M3 - IFC drawings</field><field name="trigger">IFC issue</field><field name="percent">50</field><field name="eligible" eval="False"/></record>
-    <record id="fee_palm_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_palm"/><field name="sequence">10</field><field name="name">M1 - Initial review</field><field name="trigger">Review comments issued</field><field name="percent">50</field><field name="eligible" eval="True"/></record>
-    <record id="fee_palm_2" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_palm"/><field name="sequence">20</field><field name="name">M2 - Final review certificate</field><field name="trigger">Certificate issued</field><field name="percent">50</field><field name="eligible" eval="False"/></record>
-    <record id="fee_hotel_1" model="ems.fee.stage"><field name="project_id" ref="ems_base.project_hotel"/><field name="sequence">10</field><field name="name">M1 - Mobilisation</field><field name="trigger">Site mobilised</field><field name="percent">15</field><field name="eligible" eval="False"/></record>
-    <record id="inv_szr_m1" model="account.move">
+    <!-- Client invoices (dates relative to install date; some overdue) -->
+    <record id="inv_alpha_1" model="account.move">
         <field name="move_type">out_invoice</field>
-        <field name="partner_id" ref="ems_base.partner_sol"/>
-        <field name="ems_project_id" ref="ems_base.project_szr"/>
-        <field name="ems_fee_stage_id" ref="fee_m1"/>
+        <field name="partner_id" ref="ems_base.partner_arch"/>
+        <field name="ems_project_id" ref="ems_base.project_alpha"/>
+        <field name="ems_fee_stage_id" ref="fee_alpha_1"/>
         <field name="invoice_date" eval="(DateTime.today() + relativedelta(days=-120)).strftime('%Y-%m-%d')"/>
-        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=-105)).strftime('%Y-%m-%d')"/>
-        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'M1 - Acceptance and NTP (25%)', 'quantity': 1, 'price_unit': 31250})]"/>
+        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=-75)).strftime('%Y-%m-%d')"/>
+        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'Concept stage - upon submission of the concept design (50%)', 'quantity': 1, 'price_unit': 30000})]"/>
     </record>
     <record id="inv_marina_m1" model="account.move">
         <field name="move_type">out_invoice</field>
@@ -26,8 +33,9 @@
         <field name="ems_project_id" ref="ems_base.project_marina"/>
         <field name="ems_fee_stage_id" ref="fee_marina_1"/>
         <field name="invoice_date" eval="(DateTime.today() + relativedelta(days=-90)).strftime('%Y-%m-%d')"/>
-        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=-60)).strftime('%Y-%m-%d')"/><field name="ems_follow_up_date" eval="(DateTime.today() + relativedelta(days=-10)).strftime('%Y-%m-%d')"/><field name="ems_follow_up_method">call</field><field name="ems_follow_up_notes">Client confirmed payment run next week.</field><field name="ems_next_follow_up" eval="(DateTime.today() + relativedelta(days=-1)).strftime('%Y-%m-%d')"/><field name="ems_next_follow_up_method">call</field>
-        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'M1 - Concept design (20%)', 'quantity': 1, 'price_unit': 76000})]"/>
+        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=-45)).strftime('%Y-%m-%d')"/>
+        <field name="ems_follow_up_date" eval="(DateTime.today() + relativedelta(days=-10)).strftime('%Y-%m-%d')"/><field name="ems_follow_up_method">call</field><field name="ems_follow_up_notes">Client confirmed the payment run is being prepared.</field><field name="ems_client_response">Payment expected within two weeks.</field><field name="ems_next_follow_up" eval="(DateTime.today() + relativedelta(days=-2)).strftime('%Y-%m-%d')"/><field name="ems_next_follow_up_method">email</field>
+        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'Concept design approved by client (20%)', 'quantity': 1, 'price_unit': 76000})]"/>
     </record>
     <record id="inv_marina_m2" model="account.move">
         <field name="move_type">out_invoice</field>
@@ -35,17 +43,17 @@
         <field name="ems_project_id" ref="ems_base.project_marina"/>
         <field name="ems_fee_stage_id" ref="fee_marina_2"/>
         <field name="invoice_date" eval="(DateTime.today() + relativedelta(days=-20)).strftime('%Y-%m-%d')"/>
-        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=10)).strftime('%Y-%m-%d')"/>
-        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'M2 - Schematic and authority submission (30%)', 'quantity': 1, 'price_unit': 114000})]"/>
+        <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=25)).strftime('%Y-%m-%d')"/>
+        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'Schematic design and authority submission (30%)', 'quantity': 1, 'price_unit': 114000})]"/>
     </record>
     <record id="inv_palm_m1" model="account.move">
         <field name="move_type">out_invoice</field>
-        <field name="partner_id" ref="ems_base.partner_nakheel"/>
+        <field name="partner_id" ref="ems_base.partner_dev2"/>
         <field name="ems_project_id" ref="ems_base.project_palm"/>
         <field name="ems_fee_stage_id" ref="fee_palm_1"/>
         <field name="invoice_date" eval="(DateTime.today() + relativedelta(days=-45)).strftime('%Y-%m-%d')"/>
         <field name="invoice_date_due" eval="(DateTime.today() + relativedelta(days=0)).strftime('%Y-%m-%d')"/>
-        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'M1 - Initial review (50%)', 'quantity': 1, 'price_unit': 48000})]"/>
+        <field name="invoice_line_ids" eval="[(0, 0, {'name': 'Initial review comments issued (50%)', 'quantity': 1, 'price_unit': 48000})]"/>
     </record>
-    <function model="account.move" name="action_post" eval="[[ref('inv_szr_m1'), ref('inv_marina_m1'), ref('inv_marina_m2'), ref('inv_palm_m1')]]"/>
+    <function model="account.move" name="action_post" eval="[[ref('inv_alpha_1'), ref('inv_marina_m1'), ref('inv_marina_m2'), ref('inv_palm_m1')]]"/>
 </odoo>

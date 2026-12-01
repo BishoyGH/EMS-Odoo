@@ -5,6 +5,10 @@
         <field name="model">project.project</field>
         <field name="inherit_id" ref="ems_base.view_project_form_ems"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_ems_milestones_from_fees" string="Milestones from Fee Stages" type="object"
+                        invisible="not ems_fee_stage_ids" groups="ems_base.group_ems_manager"/>
+            </xpath>
             <xpath expr="//page[@name='ems_contract']" position="after">
                 <page string="Services" name="ems_services" groups="ems_base.group_ems_user">
                     <field name="ems_service_ids" context="{'default_project_id': id}">

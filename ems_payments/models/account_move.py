@@ -43,4 +43,4 @@ class AccountMoveDocs(models.Model):
     _inherit = 'account.move'
 
     ems_document_ids = fields.One2many(
-        'ems.document', 'res_id', string='Documents', domain=[('res_model', '=', 'account.move')])
+        'ir.attachment', 'res_id', string='Documents', domain=[('res_model', '=', 'account.move')])

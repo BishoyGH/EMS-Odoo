@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.ems_base.tools.config import get_config
 
 
 class PurchaseOrder(models.Model):
@@ -30,7 +31,7 @@ class PurchaseOrder(models.Model):
     # Payment terms
     ems_advance_pct = fields.Float('Advance %')
     ems_retention_pct = fields.Float('Retention %')
-    ems_retention_release = fields.Char('Retention Release')
+    ems_retention_release = fields.Char('Retention Release', default='On acceptance of the final deliverables')
     ems_payment_days = fields.Integer('Payment Days', default=30)
     ems_milestone_ids = fields.One2many('ems.po.milestone', 'order_id', string='Payment Milestones')
     ems_milestone_pct = fields.Float('Milestones Total %', compute='_compute_milestone_pct')
@@ -40,10 +41,10 @@ class PurchaseOrder(models.Model):
     ems_liability_cap = fields.Char('Liability Cap')
     ems_insurance = fields.Char('Insurance')
     ems_delay_damages = fields.Char('Delay Damages')
-    ems_notice_days = fields.Integer('Notice Days')
-    ems_cure_days = fields.Integer('Cure Days')
-    ems_restriction_months = fields.Integer('Restriction (months)')
-    ems_review_days = fields.Integer('Review Days')
+    ems_notice_days = fields.Integer('Notice Days', default=14)
+    ems_cure_days = fields.Integer('Cure Days', default=14)
+    ems_restriction_months = fields.Integer('Restriction (months)', default=12)
+    ems_review_days = fields.Integer('Review Days', default=10)
     ems_rep_id = fields.Many2one('res.users', string='EMS Representative')
     ems_notice_email = fields.Char('Notice Email')
     ems_special_conditions = fields.Html('Special Conditions')
@@ -66,7 +67,6 @@ class PurchaseOrder(models.Model):
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
-        icp = self.env['ir.config_parameter'].sudo()
         mapping = {
             'ems_governing_law': 'ems.loa.governing_law', 'ems_forum': 'ems.loa.forum',
             'ems_liability_cap': 'ems.loa.liability_cap', 'ems_insurance': 'ems.loa.insurance',
@@ -74,7 +74,7 @@ class PurchaseOrder(models.Model):
         }
         for fname, key in mapping.items():
             if fname in fields_list:
-                val = icp.get_str(key)
+                val = get_config(self.env, key)
                 if val:
                     res[fname] = val
         if 'ems_terms' in fields_list:
@@ -95,13 +95,21 @@ class PurchaseOrder(models.Model):
         for line in self.order_line:
             line.tax_ids = tax
 
+    def _ems_next_loa_ref(self):
+        """Exe pattern: <project code>_LOA_<running no. in the project>_R<revision>, e.g. 26-1104_LOA_0001_R0."""
+        self.ensure_one()
+        code = self.ems_project_id.ems_code or 'EMS'
+        domain = [('ems_loa_ref', '!=', False), ('ems_project_id', '=', self.ems_project_id.id)]
+        count = self.sudo().with_context(active_test=False).search_count(domain)
+        return '%s_LOA_%04d_R%d' % (code, count + 1, self.ems_loa_revision or 0)
+
     def action_issue_loa(self):
         """Issue for signature: number the LOA and mark the order as sent."""
         for po in self:
             if po.state != 'draft':
                 raise UserError(_('Only draft orders can be issued for signature.'))
             if not po.ems_loa_ref:
-                po.ems_loa_ref = self.env['ir.sequence'].next_by_code('ems.loa') or '/'
+                po.ems_loa_ref = po._ems_next_loa_ref()
             po.ems_loa_date = po.ems_loa_date or fields.Date.context_today(po)
             po.state = 'sent'
 
@@ -133,6 +141,11 @@ class PurchaseOrder(models.Model):
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
+    def _ems_uom_name(self):
+        self.ensure_one()
+        uom = self.uom_id if 'uom_id' in self._fields else self.product_uom_id
+        return uom.name or ''
+
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
@@ -141,8 +154,9 @@ class PurchaseOrderLine(models.Model):
             product = self.env.ref('ems_register.product_subconsultancy', raise_if_not_found=False)
             if product:
                 res['product_id'] = product.product_variant_id.id
-                if 'uom_id' in fields_list and not res.get('uom_id'):
-                    res['uom_id'] = product.uom_id.id
+                uom_field = 'uom_id' if 'uom_id' in self._fields else 'product_uom_id'  # Odoo 20 / 19
+                if uom_field in fields_list and not res.get(uom_field):
+                    res[uom_field] = product.uom_id.id
         return res
 
 
@@ -150,4 +164,4 @@ class PurchaseOrderDocs(models.Model):
     _inherit = 'purchase.order'
 
     ems_document_ids = fields.One2many(
-        'ems.document', 'res_id', string='Documents', domain=[('res_model', '=', 'purchase.order')])
+        'ir.attachment', 'res_id', string='Documents', domain=[('res_model', '=', 'purchase.order')])

@@ -16,7 +16,7 @@ class TestEmsReports(TransactionCase):
         vendor = self.env['res.partner'].create({'name': 'Rep Vendor', 'vat': 'TRN123'})
         po = self.env['purchase.order'].create({
             'partner_id': vendor.id,
-            'ems_loa_ref': 'EMS-LOA-26-0001', 'ems_governing_law': 'UAE law',
+            'ems_loa_ref': '26-1104_LOA_0001_R0', 'ems_governing_law': 'UAE law',
             'ems_advance_pct': 10, 'ems_payment_days': 30,
             'ems_milestone_ids': [Command.create({'name': 'Advance', 'percent': 100})],
             'order_line': [Command.create({'name': 'Review piling', 'product_qty': 1, 'price_unit': 92000})],
@@ -25,7 +25,7 @@ class TestEmsReports(TransactionCase):
         for needle in ('PURCHASE ORDER', 'Rep Vendor', 'TRN123', 'Review piling', 'Amount in words', 'Accepted by the Vendor'):
             self.assertIn(needle, html)
         html = self._html('ems_register.action_report_ems_loa', po)
-        for needle in ('LETTER OF APPOINTMENT', 'EMS-LOA-26-0001', 'UAE law', 'Advance', 'Payment milestones'):
+        for needle in ('LETTER OF APPOINTMENT', '26-1104_LOA_0001_R0', 'UAE law', 'Advance', 'Payment milestones'):
             self.assertIn(needle, html)
 
     def test_offer_letter_hides_salary_without_rates_group(self):

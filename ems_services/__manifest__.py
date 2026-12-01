@@ -1,19 +1,20 @@
 {
     'name': 'EMS Services & Milestones',
-    'version': '20.0.1.0.0',
+    'version': '1.0.0',
     'category': 'Services/Project',
     'summary': 'Project services with cost codes, milestones and a service catalogue',
-    'depends': ['ems_base', 'project', 'product'],
+    'depends': ['ems_base', 'ems_payments', 'project', 'product'],
     'data': [
-        'security/ir.access.csv',
         'views/ems_project_service_views.xml',
         'views/project_milestone_views.xml',
         'views/product_views.xml',
         'views/project_views.xml',
+        'wizard/ems_milestones_from_fees_views.xml',
         'views/menus.xml',
     ],
     'demo': ['demo/ems_services_demo.xml'],
     'author': 'EMS',
+    'post_init_hook': 'post_init',
     'license': 'LGPL-3',
     'application': True,
 }

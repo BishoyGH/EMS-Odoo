@@ -1,11 +1,10 @@
 {
     'name': 'EMS Proposals & Bids',
-    'version': '20.0.1.0.0',
+    'version': '1.0.0',
     'category': 'Sales/CRM',
     'summary': 'Proposal register on CRM: numbering, revisions, follow-ups, project link',
     'depends': ['ems_base', 'crm'],
     'data': [
-        'security/ir.access.csv',
         'data/ir_sequence_data.xml',
         'data/crm_data.xml',
         'views/crm_lead_views.xml',
@@ -17,6 +16,7 @@
     ],
     'demo': ['demo/ems_proposals_demo.xml'],
     'author': 'EMS',
+    'post_init_hook': 'post_init',
     'license': 'LGPL-3',
     'application': True,
 }

@@ -51,7 +51,7 @@
                                     <td t-out="n"/>
                                     <td><span t-out="l.name"/></td>
                                     <td class="ems-num"><span t-out="l.product_qty" t-options="{'widget': 'float', 'precision': 2}"/></td>
-                                    <td><span t-out="l.uom_id.name"/></td>
+                                    <td><span t-out="l._ems_uom_name()"/></td>
                                     <td class="ems-num"><span t-out="l.price_subtotal" t-options="{'widget': 'float', 'precision': 2}"/></td>
                                 </tr>
                             </t>

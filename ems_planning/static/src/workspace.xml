@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <div t-name="ems_planning.Workspace" class="o_action o_ems_workspace">
+        <div class="o_ems_ws_wrap">
+            <div class="o_ems_ws_list">
+                <h2>Projects</h2>
+                <input class="form-control form-control-sm mb-2" placeholder="Search..." t-att-value="this.state.filter" t-on-input="(ev) => this.state.filter = ev.target.value"/>
+                <div t-foreach="this.visibleProjects" t-as="p" t-key="p.id"
+                     t-attf-class="o_ems_ws_item {{ this.state.current and this.state.current.id === p.id ? 'o_ems_ws_active' : '' }}"
+                     t-on-click="() => this.select(p.id)">
+                    <b t-out="p.code"/> <span t-out="p.name"/>
+                    <div class="small text-muted"><t t-out="p.stage"/> <t t-if="p.start">· <t t-out="p.start"/> → <t t-out="p.end"/></t></div>
+                </div>
+            </div>
+            <div class="o_ems_ws_main" t-if="this.state.current">
+                <t t-set="c" t-value="this.state.current"/>
+                <div class="o_ems_ws_head">
+                    <div>
+                        <h1 t-out="c.code + ' ' + c.name"/>
+                        <div class="text-muted"><t t-out="c.client"/> · <t t-out="c.stage"/> · PM: <t t-out="c.manager or '-'"/>
+                            · Risk <b t-out="c.risk"/>/5</div>
+                    </div>
+                    <button class="btn btn-secondary" t-on-click="this.openProject">Open project</button>
+                </div>
+                <div class="o_ems_tiles">
+                    <div class="o_ems_tile o_ems_tile_blue"><span>Duration</span><b><t t-out="c.tiles.duration"/> d</b><small><t t-out="c.start or '-'"/> → <t t-out="c.end or '-'"/></small></div>
+                    <div class="o_ems_tile o_ems_tile_blue"><span>Tasks</span><b t-out="c.tiles.tasks"/><small><t t-out="c.tiles.milestones"/> milestones</small></div>
+                    <div class="o_ems_tile o_ems_tile_green"><span>Resources</span><b t-out="c.tiles.resources"/><small><t t-out="c.tiles.bookings"/> bookings</small></div>
+                    <div class="o_ems_tile o_ems_tile_blue"><span>Planned hours</span><b t-out="c.tiles.hours"/><small><t t-out="c.tiles.man_weeks"/> man-weeks</small></div>
+                    <div t-if="c.tiles.cost !== null" class="o_ems_tile o_ems_tile_blue"><span>Planned cost</span><b t-out="c.tiles.cost"/><small>vs contract <t t-out="c.contract"/></small></div>
+                    <div class="o_ems_tile o_ems_tile_orange"><span>Overbooked bookings</span><b t-out="c.tiles.overbooked"/><small>over 100% of a day</small></div>
+                </div>
+                <h3 class="o_ems_dash_h">Stage / Task / Sub-task / Milestone</h3>
+                <table class="table table-sm o_ems_ws_table">
+                    <thead><tr><th>Name</th><th>Type</th><th>Stage</th><th>Start</th><th>End</th><th class="text-end">Hours</th><th>Owner</th><th>Predecessor</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="c.tasks" t-as="t" t-key="t.id">
+                            <td t-attf-style="padding-left: {{ 8 + t.depth * 18 }}px"><t t-out="t.name"/></td>
+                            <td t-out="t.kind"/><td t-out="t.stage"/><td t-out="t.start"/><td t-out="t.end"/>
+                            <td class="text-end" t-out="t.hours"/><td t-out="t.owner"/><td t-out="t.predecessor"/>
+                        </tr>
+                        <tr t-foreach="c.milestones" t-as="m" t-key="m_index">
+                            <td>◆ <t t-out="m.name"/></td><td>Milestone</td><td t-out="m.reached ? 'Reached' : ''"/><td/><td t-out="m.deadline"/><td/><td/><td/>
+                        </tr>
+                    </tbody>
+                </table>
+                <h3 class="o_ems_dash_h">Planned deployment</h3>
+                <table class="table table-sm o_ems_ws_table">
+                    <thead><tr><th>Resource</th><th>Position</th><th>From</th><th>To</th><th class="text-end">Hours</th><th t-if="c.tiles.cost !== null" class="text-end">Cost</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="c.deployment" t-as="d" t-key="d_index">
+                            <td t-out="d.name"/><td t-out="d.position"/><td t-out="d.from"/><td t-out="d.to"/>
+                            <td class="text-end" t-out="d.hours"/><td t-if="c.tiles.cost !== null" class="text-end" t-out="d.cost"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <h3 class="o_ems_dash_h">Resource assignment (% of time or hours per day) <button class="btn btn-sm btn-primary ms-2" t-on-click="this.addAllocation">+ Resource</button></h3>
+                <table class="table table-sm o_ems_ws_table">
+                    <thead><tr><th>Resource</th><th>Role</th><th>Scope</th><th class="text-end">% time</th><th>Start</th><th>End</th><th class="text-end">Days</th><th class="text-end">Hours</th><th t-if="c.tiles.cost !== null" class="text-end">Cost</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="c.assignments" t-as="a" t-key="a.id" class="o_ems_ws_click" t-on-click="() => this.openAllocation(a)">
+                            <td><t t-out="a.resource"/> <span t-if="a.tentative" class="badge text-bg-warning">tentative</span> <span t-if="a.overbooked" class="badge text-bg-danger">over</span></td>
+                            <td t-out="a.role"/><td t-out="a.scope"/><td class="text-end"><t t-out="a.pct"/>%</td>
+                            <td t-out="a.from"/><td t-out="a.to"/><td class="text-end" t-out="a.days"/><td class="text-end" t-out="a.hours"/>
+                            <td t-if="c.tiles.cost !== null" class="text-end" t-out="a.cost"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</templates>

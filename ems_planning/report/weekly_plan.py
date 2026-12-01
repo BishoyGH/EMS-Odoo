@@ -37,7 +37,7 @@ class ReportWeeklyPlan(models.AbstractModel):
                 ('deadline', '>=', start), ('deadline', '<=', end)])
             plans.append({
                 'employee': employee, 'rows': rows, 'total': total,
-                'capacity': 40.0, 'leave': ', '.join(leave.mapped('display_name')),
+                'capacity': employee._ems_capacity_week(), 'leave': ', '.join(leave.mapped('display_name')),
                 'milestones': ', '.join(milestones.mapped('name')) if milestones else '',
                 'next': ', '.join('%s %s' % (a.project_id.ems_code or a.project_id.display_name, a.name) for a in nxt),
             })
