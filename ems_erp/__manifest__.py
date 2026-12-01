@@ -9,6 +9,7 @@
         'ems_services', 'ems_planning', 'ems_people', 'ems_migration',
     ],
     'data': [],
+    'demo': ['demo/exe_sample.xml'],
     'author': 'EMS',
     'license': 'LGPL-3',
     'application': True,
