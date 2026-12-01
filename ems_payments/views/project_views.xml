@@ -17,14 +17,13 @@
                             <field name="sequence" widget="handle"/>
                             <field name="phase"/>
                             <field name="name"/>
-                            <field name="trigger"/>
                             <field name="percent"/>
+                            <field name="basis" optional="show"/>
                             <field name="currency_id" column_invisible="1"/>
                             <field name="amount"/>
-                            <field name="eligible"/>
                             <field name="state" widget="badge"/>
                             <button name="action_invoice_stage" type="object" string="Invoice" icon="fa-file-text-o"
-                                    invisible="state == 'invoiced' or not eligible"/>
+                                    invisible="state == 'invoiced'"/>
                         </list>
                     </field>
                 </page>

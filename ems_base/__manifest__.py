@@ -6,9 +6,7 @@
     'depends': ['base', 'mail', 'contacts', 'project', 'account'],
     'data': [
         'security/ems_security.xml',
-        'security/ir.access.csv',
         'data/ir_sequence_data.xml',
-        'data/ems_approval_data.xml',
         'views/res_partner_views.xml',
         'views/project_views.xml',
         'views/menus.xml',

@@ -6,9 +6,11 @@ from odoo.exceptions import AccessError
 KIND_GROUPS = {
     'register': 'ems_base.group_ems_user', 'payments': 'ems_base.group_ems_user',
     'proposals': 'ems_base.group_ems_user', 'portfolio': 'ems_base.group_ems_user',
-    'resource': 'ems_base.group_ems_user', 'economics': 'ems_base.group_ems_rates',
-    'finance': 'ems_base.group_ems_manager', 'audit': 'ems_base.group_ems_admin',
+    'resource': 'ems_base.group_ems_user',
 }
+
+# Projects that are still running: not in a folded stage (Done / Cancelled in the exe).
+ACTIVE_PROJECTS = ['|', ('stage_id', '=', False), ('stage_id.fold', '=', False)]
 
 
 class EmsDashboard(models.AbstractModel):
@@ -45,8 +47,7 @@ class EmsDashboard(models.AbstractModel):
             raise AccessError(_('You are not allowed to open this dashboard.'))
         titles = {
             'register': _('Register overview'), 'payments': _('Payments'), 'proposals': _('CRM funnel and proposals'),
-            'portfolio': _('Portfolio'), 'resource': _('Resources'), 'economics': _('Project economics'),
-            'finance': _('Finance'), 'audit': _('Audit and controls'),
+            'portfolio': _('Portfolio'), 'resource': _('Resources'),
         }
         data = getattr(self, '_dash_%s' % kind)()
         currency = self.env.company.currency_id
@@ -70,10 +71,10 @@ class EmsDashboard(models.AbstractModel):
         today = fields.Date.context_today(self)
         Project = env['project.project']
         PO = env['purchase.order']
-        active = [('ems_closed', '=', False), ('ems_total_value', '>', 0)]
+        active = ACTIVE_PROJECTS
         projects = Project.sudo().search(active)
         confirmed = PO.sudo().search([('state', 'in', ('purchase', 'done'))])
-        open_commit = sum(confirmed.mapped('ems_open_amount'))
+        open_commit = sum(confirmed.mapped('amount_untaxed'))
         alerts = projects.filtered(lambda p: p.ems_sub_budget and p.ems_committed > 0.9 * p.ems_sub_budget)
         bills = env['account.move'].sudo().search([('move_type', '=', 'in_invoice'), ('state', '=', 'posted'),
                                                     ('payment_state', 'in', ('not_paid', 'partial'))])
@@ -88,9 +89,9 @@ class EmsDashboard(models.AbstractModel):
             self._tile(_('POs / LOAs awaiting signature'), PO.sudo().search_count([('state', 'in', ('draft', 'sent'))]),
                        'int', _('drafts and issued LOAs'), 'warning',
                        self._act(_('POs awaiting signature'), 'purchase.order', [('state', 'in', ('draft', 'sent'))])),
-            self._tile(_('Confirmed POs'), len(confirmed), 'int', _('open commitment %s') % '{:,.0f}'.format(open_commit),
+            self._tile(_('Confirmed POs'), len(confirmed), 'int', _('value %s') % '{:,.0f}'.format(open_commit),
                        'success', self._act(_('Confirmed POs'), 'purchase.order', [('state', 'in', ('purchase', 'done'))])),
-            self._tile(_('Open commitments'), open_commit, 'money', _('PO value not yet billed'), 'primary'),
+            self._tile(_('Committed to sub-consultants'), open_commit, 'money', _('confirmed PO value, ex VAT'), 'primary'),
             self._tile(_('Vendor bills to pay'), len(bills), 'int', _('outstanding %s') % '{:,.0f}'.format(
                 sum(bills.mapped('amount_residual'))), 'warning',
                        self._act(_('Vendor bills to pay'), 'account.move', [('id', 'in', bills.ids)])),
@@ -100,9 +101,6 @@ class EmsDashboard(models.AbstractModel):
             self._tile(_('PO follow-ups due'), len(follow), 'int', _('on or before today'),
                        'danger' if follow else 'muted', self._act(_('PO follow-ups due'), 'purchase.order',
                                                                   [('id', 'in', follow.ids)])),
-            self._tile(_('Office overhead POs'), PO.sudo().search_count([('ems_overhead', '=', True)]), 'int',
-                       _('never charged to a project'), 'muted',
-                       self._act(_('Office overhead'), 'purchase.order', [('ems_overhead', '=', True)])),
         ]
         stage_groups = Project.sudo()._read_group(active, ['stage_id'], ['__count', 'ems_total_value:sum'])
         top_clients = Project.sudo()._read_group(active, ['partner_id'], ['ems_total_value:sum'],
@@ -129,9 +127,8 @@ class EmsDashboard(models.AbstractModel):
         outstanding = self._sum('account.move', open_dom, 'amount_residual')
         overdue_dom = open_dom + [('invoice_date_due', '<', today)]
         overdue = Move.search(overdue_dom)
-        stages = self.env['ems.fee.stage'].sudo().search([('eligible', '=', True)]).filtered(lambda s: s.state == 'todo')
-        waiting = self.env['ems.fee.stage'].sudo().search([('eligible', '=', False)])
-        waiting = waiting.filtered(lambda s: s.state == 'todo')
+        to_invoice = self.env['ems.fee.stage'].sudo().search([('progress', '>=', 100.0)]).filtered(lambda s: s.state == 'todo')
+        in_progress = self.env['ems.fee.stage'].sudo().search([('progress', '<', 100.0)]).filtered(lambda s: s.state == 'todo')
         due_follow = Move.search(open_dom + [('ems_next_follow_up', '!=', False), ('ems_next_follow_up', '<=', today)])
         month_start = today.replace(day=1)
         collected = self._sum('account.payment', [('payment_type', '=', 'inbound'), ('state', 'in', ('paid', 'in_process')),
@@ -145,26 +142,31 @@ class EmsDashboard(models.AbstractModel):
                 sum(overdue.mapped('amount_residual'))), 'danger' if overdue else 'success',
                        self._act(_('Overdue invoices'), 'account.move', overdue_dom)),
             self._tile(_('Collected this month'), collected, 'money', _('customer receipts'), 'success'),
-            self._tile(_('Ready to invoice'), len(stages), 'int', _('fee stages with evidence ticked'),
-                       'primary' if stages else 'muted', self._act(_('Ready to invoice'), 'ems.fee.stage',
-                                                                   [('id', 'in', stages.ids)])),
-            self._tile(_('Waiting for evidence'), len(waiting), 'int', _('fee stages not yet released'), 'muted',
-                       self._act(_('Waiting for evidence'), 'ems.fee.stage', [('id', 'in', waiting.ids)])),
+            self._tile(_('Completed, not invoiced'), len(to_invoice), 'int', _('fee stages at 100% progress'),
+                       'primary' if to_invoice else 'muted', self._act(_('Completed, not invoiced'), 'ems.fee.stage',
+                                                                       [('id', 'in', to_invoice.ids)])),
+            self._tile(_('Stages in progress'), len(in_progress), 'int', _('fee stages not yet complete'), 'muted',
+                       self._act(_('Stages in progress'), 'ems.fee.stage', [('id', 'in', in_progress.ids)])),
             self._tile(_('Follow-ups due'), len(due_follow), 'int', _('next follow-up on or before today'),
                        'danger' if due_follow else 'muted', self._act(_('Follow-ups due'), 'account.move',
                                                                       [('id', 'in', due_follow.ids)])),
         ]
-        aging = self.env['ems.ar.aging'].sudo()._read_group([], ['bucket'], ['residual:sum'])
-        labels = dict(self.env['ems.ar.aging']._fields['bucket'].selection)
-        order = ['0_current', '1_30', '31_60', '61_90', '90_plus']
-        by_bucket = {b: v for b, v in aging}
-        top = self.env['ems.ar.aging'].sudo()._read_group([('days_overdue', '>', 0)], ['partner_id'], ['residual:sum'],
-                                                          order='residual:sum desc', limit=6)
+        buckets = [('Current', None, 0), ('1-30', 1, 30), ('31-60', 31, 60), ('61-90', 61, 90), ('90+', 91, None)]
+        open_moves = Move.search(open_dom)
+        aging = []
+        for label, low, high in buckets:
+            moves = open_moves.filtered(
+                lambda m: (low is None and m.ems_days_overdue == 0) or (
+                    low is not None and m.ems_days_overdue >= low and (high is None or m.ems_days_overdue <= high)))
+            aging.append({'label': label, 'value': sum(moves.mapped('amount_residual'))})
+        by_partner = {}
+        for move in overdue:
+            by_partner[move.partner_id] = by_partner.get(move.partner_id, 0.0) + move.amount_residual
+        top = sorted(by_partner.items(), key=lambda kv: -kv[1])[:6]
         return {
             'sections': [{'title': _('Collections'), 'tiles': tiles}],
             'charts': [
-                self._bars(_('AR aging (outstanding)'), [
-                    {'label': labels[b], 'value': by_bucket.get(b, 0.0)} for b in order]),
+                self._bars(_('Outstanding by age (days overdue)'), aging),
                 self._bars(_('Top overdue customers'), [{'label': p.name, 'value': v} for p, v in top]),
             ],
         }
@@ -186,7 +188,6 @@ class EmsDashboard(models.AbstractModel):
         win_rate = len(won) / (len(won) + lost) * 100.0 if (len(won) + lost) else 0.0
         ages = [(today - fields.Datetime.to_datetime(l.create_date).date()).days for l in leads]
         overdue = Lead.search(open_dom + [('ems_overdue', '=', True)])
-        undecided = Lead.search(open_dom + [('ems_bid_decision', '=', 'pending')])
         tiles = [
             self._tile(_('Open proposals'), len(leads), 'int', _('pipeline %s') % '{:,.0f}'.format(pipeline), 'primary',
                        self._act(_('Open proposals'), 'crm.lead', open_dom)),
@@ -198,8 +199,6 @@ class EmsDashboard(models.AbstractModel):
             self._tile(_('Average proposal age'), sum(ages) / len(ages) if ages else 0, 'days', _('days since created'), 'muted'),
             self._tile(_('Follow-ups overdue'), len(overdue), 'int', _('proposals to chase'),
                        'danger' if overdue else 'muted', self._act(_('Follow-ups overdue'), 'crm.lead', [('id', 'in', overdue.ids)])),
-            self._tile(_('Bid / no-bid pending'), len(undecided), 'int', _('waiting for approval to quote'),
-                       'warning' if undecided else 'muted', self._act(_('Bid decision pending'), 'crm.lead', [('id', 'in', undecided.ids)])),
         ]
         groups = Lead._read_group(open_dom, ['stage_id'], ['__count', 'expected_revenue:sum'])
         return {
@@ -215,38 +214,32 @@ class EmsDashboard(models.AbstractModel):
     def _dash_portfolio(self):
         today = fields.Date.context_today(self)
         Project = self.env['project.project'].sudo()
-        active = [('ems_closed', '=', False), ('ems_total_value', '>', 0)]
+        active = ACTIVE_PROJECTS
         projects = Project.search(active)
-        no_baseline = projects.filtered(lambda p: not p.ems_sale_order_id)
+        unscheduled = projects.filtered(lambda p: not p.date_start and not p.date)
+        late = projects.filtered(lambda p: p.date and p.date < today)
         overdue_pay = self.env['account.move'].sudo().search([
             ('move_type', '=', 'out_invoice'), ('state', '=', 'posted'),
             ('payment_state', 'in', ('not_paid', 'partial')), ('invoice_date_due', '<', today)])
         tiles = [
-            self._tile(_('Contracted revenue'), sum(projects.mapped('ems_total_value')), 'money', _('award + approved variations'), 'primary'),
             self._tile(_('Active projects'), len(projects), 'int', False, 'primary', self._act(_('Active projects'), 'project.project', active)),
-            self._tile(_('Variations awaiting approval'), sum(projects.mapped('ems_variation_pending')), 'money',
-                       _('not in revenue until signed'), 'warning', self._act(_('Variations'), 'ems.variation',
-                                                                              [('state', 'in', ('draft', 'submitted'))])),
+            self._tile(_('Contract value'), sum(projects.mapped('ems_total_value')), 'money', _('incl. variations, ex VAT'), 'primary'),
+            self._tile(_('Unscheduled'), len(unscheduled), 'int', _('no start or end date'), 'warning' if unscheduled else 'muted',
+                       self._act(_('Unscheduled projects'), 'project.project', [('id', 'in', unscheduled.ids)])),
+            self._tile(_('Past their end date'), len(late), 'int', _('still active'), 'danger' if late else 'muted',
+                       self._act(_('Past their end date'), 'project.project', [('id', 'in', late.ids)])),
             self._tile(_('Not yet invoiced'), sum(projects.mapped('ems_uninvoiced')), 'money', _('contract less invoiced'), 'muted'),
             self._tile(_('Payments overdue'), len(overdue_pay), 'int', _('%s outstanding') % '{:,.0f}'.format(
                 sum(overdue_pay.mapped('amount_residual'))), 'danger' if overdue_pay else 'success',
                        self._act(_('Overdue invoices'), 'account.move', [('id', 'in', overdue_pay.ids)])),
-            self._tile(_('Projects without award baseline'), len(no_baseline), 'int', _('legacy or manual projects'),
-                       'warning' if no_baseline else 'muted', self._act(_('No baseline'), 'project.project',
-                                                                        [('id', 'in', no_baseline.ids)])),
-            self._tile(_('Unapproved timesheet hours'), sum(projects.mapped('ems_hours_unapproved')), 'hours',
-                       _('across active projects'), 'warning'),
         ]
-        if self.env.user.has_group('ems_base.group_ems_rates'):
-            tiles.insert(3, self._tile(_('Forecast margin'), sum(projects.mapped('ems_forecast_margin')), 'money',
-                                       _('contract less EAC'), 'success'))
         by_stage = Project._read_group(active, ['stage_id'], ['ems_total_value:sum'])
         by_service = Project._read_group(active, ['ems_service'], ['ems_total_value:sum'], order='ems_total_value:sum desc', limit=8)
         return {
             'sections': [{'title': _('Portfolio'), 'tiles': tiles}],
             'charts': [
-                self._bars(_('Contracted revenue by stage'), [{'label': s.name or _('No stage'), 'value': v} for s, v in by_stage]),
-                self._bars(_('Contracted revenue by service'), [{'label': sv or _('Unspecified'), 'value': v} for sv, v in by_service]),
+                self._bars(_('Contract value by stage'), [{'label': s.name or _('No stage'), 'value': v} for s, v in by_stage]),
+                self._bars(_('Contract value by service'), [{'label': sv or _('Unspecified'), 'value': v} for sv, v in by_service]),
             ],
         }
 
@@ -260,12 +253,8 @@ class EmsDashboard(models.AbstractModel):
         booked = {e: e.ems_booked_pct for e in employees}
         over = [e for e, pct in booked.items() if pct > 100.0 + 1e-6]
         free = [e for e, pct in booked.items() if pct < 50.0]
-        Line = self.env['account.analytic.line'].sudo()
-        week_dom = [('project_id', '!=', False), ('date', '>=', week_start), ('date', '<=', week_end)]
-        actual = sum(Line.search(week_dom).mapped('unit_amount'))
         allocs = self.env['ems.allocation'].sudo().search([('date_from', '<=', week_end), ('date_to', '>=', week_start)])
         planned = sum(a.hours_per_day * a._ems_count_days(max(a.date_from, week_start), min(a.date_to, week_end)) for a in allocs)
-        unapproved = Line.search([('project_id', '!=', False), ('ems_state', 'in', ('draft', 'submitted'))])
         tiles = [
             self._tile(_('People planned'), len(employees), 'int', False, 'primary', self._act(_('People'), 'hr.employee', [('id', 'in', employees.ids)], 'kanban,list,form')),
             self._tile(_('Over-booked today'), len(over), 'int', _('above 100% of capacity'), 'danger' if over else 'success',
@@ -273,10 +262,6 @@ class EmsDashboard(models.AbstractModel):
             self._tile(_('Under 50% booked'), len(free), 'int', _('available capacity today'), 'muted'),
             self._tile(_('Planned this week'), planned, 'hours', _('allocations, hours'), 'primary',
                        self._act(_('Allocations'), 'ems.allocation', [('id', 'in', allocs.ids)])),
-            self._tile(_('Actual this week'), actual, 'hours', _('timesheet hours'), 'success'),
-            self._tile(_('Unapproved timesheets'), sum(unapproved.mapped('unit_amount')), 'hours',
-                       _('draft or submitted'), 'warning' if unapproved else 'muted',
-                       self._act(_('Unapproved timesheets'), 'account.analytic.line', [('id', 'in', unapproved.ids)])),
             self._tile(_('Tentative allocations'), self.env['ems.allocation'].sudo().search_count([('tentative', '=', True)]), 'int',
                        _('to confirm'), 'muted'),
         ]
@@ -285,106 +270,4 @@ class EmsDashboard(models.AbstractModel):
             'sections': [{'title': _('Capacity this week'), 'tiles': tiles}],
             'charts': [self._bars(_('Booked today (% of capacity)'),
                                   [{'label': e.name, 'value': pct, 'over': pct > 100.0} for e, pct in top], fmt='pct')],
-        }
-
-    # ------------------------------------------------------------------ economics
-    @api.model
-    def _dash_economics(self):
-        projects = self.env['project.project'].sudo().search([('ems_closed', '=', False), ('ems_total_value', '>', 0)])
-        figures = projects._ems_economics()
-        total = lambda key: sum(f[key] for f in figures.values())  # noqa: E731
-        contracted = total('contracted')
-        margin = total('forecast_margin')
-        tiles = [
-            self._tile(_('Original award'), total('baseline'), 'money', _('signed award ex VAT'), 'primary'),
-            self._tile(_('Approved variations'), total('variations'), 'money', _('signed by the client'), 'primary'),
-            self._tile(_('Planned labour'), total('planned_labour'), 'money', False, 'muted'),
-            self._tile(_('Actual labour'), total('actual_labour'), 'money', _('approved timesheets, cost snapshot'), 'primary'),
-            self._tile(_('Vendor bills'), total('vendor_billed'), 'money', _('posted'), 'primary'),
-            self._tile(_('Open commitments'), total('open_commitment'), 'money', _('POs not yet billed'), 'warning'),
-            self._tile(_('Estimate at completion'), total('eac'), 'money', _('actual + remaining'), 'primary'),
-            self._tile(_('Forecast margin'), margin, 'money', _('%.1f%% of contracted') % (margin / contracted * 100.0 if contracted else 0.0),
-                       'success' if margin >= 0 else 'danger'),
-            self._tile(_('Margin after overhead'), total('margin_after_overhead'), 'money', _('overhead allocation applied'), 'primary'),
-            self._tile(_('Cash collected'), total('collected'), 'money', _('receipts incl. VAT'), 'success'),
-            self._tile(_('Outstanding AR'), total('receivable'), 'money', _('posted unpaid invoices'), 'warning'),
-        ]
-        by_project = sorted(((projects.browse(pid).display_name, f['forecast_margin']) for pid, f in figures.items()),
-                            key=lambda kv: -abs(kv[1]))[:10]
-        return {
-            'sections': [{'title': _('Project economics (all active projects)'), 'tiles': tiles}],
-            'charts': [self._bars(_('Forecast margin by project'), [{'label': n, 'value': v} for n, v in by_project])],
-        }
-
-    # ------------------------------------------------------------------ finance
-    @api.model
-    def _dash_finance(self):
-        today = fields.Date.context_today(self)
-        Move = self.env['account.move'].sudo()
-        out = [('move_type', '=', 'out_invoice'), ('state', '=', 'posted')]
-        eligible = self.env['ems.fee.stage'].sudo().search([('eligible', '=', True)]).filtered(lambda s: s.state == 'todo')
-        vat = self._sum('account.move', out, 'amount_tax')
-        revenue = self._sum('account.move', out, 'amount_untaxed')
-        receipts = self._sum('account.move', out, 'amount_total') - self._sum('account.move', out, 'amount_residual')
-        unpaid = self._sum('account.move', out + [('payment_state', 'in', ('not_paid', 'partial'))], 'amount_residual')
-        pos = self.env['purchase.order'].sudo().search([('state', 'in', ('purchase', 'done'))])
-        billed = sum(pos.mapped('ems_billed_amount'))
-        committed = sum(pos.mapped('amount_untaxed'))
-        vendor_unpaid = Move.search([('move_type', '=', 'in_invoice'), ('state', '=', 'posted'),
-                                     ('payment_state', 'in', ('not_paid', 'partial'))])
-        tiles = [
-            self._tile(_('Milestones ready to invoice'), len(eligible), 'int', _('%s ex VAT') % '{:,.0f}'.format(sum(eligible.mapped('amount'))),
-                       'primary' if eligible else 'muted', self._act(_('Ready to invoice'), 'ems.fee.stage', [('id', 'in', eligible.ids)])),
-            self._tile(_('Invoiced (ex VAT)'), revenue, 'money', _('revenue, VAT excluded'), 'primary'),
-            self._tile(_('VAT charged'), vat, 'money', _('kept out of revenue'), 'muted'),
-            self._tile(_('Receipts'), receipts, 'money', _('applied to posted invoices'), 'success'),
-            self._tile(_('Unpaid balance'), unpaid, 'money', _('customers'), 'warning'),
-            self._tile(_('Vendor POs'), committed, 'money', _('%s billed') % '{:,.0f}'.format(billed), 'primary',
-                       self._act(_('Confirmed POs'), 'purchase.order', [('id', 'in', pos.ids)])),
-            self._tile(_('PO value not yet billed'), committed - billed, 'money', _('open commitment, counted once'), 'warning'),
-            self._tile(_('Vendor bills unpaid'), len(vendor_unpaid), 'int', _('%s due') % '{:,.0f}'.format(sum(vendor_unpaid.mapped('amount_residual'))),
-                       'warning', self._act(_('Vendor bills unpaid'), 'account.move', [('id', 'in', vendor_unpaid.ids)])),
-        ]
-        stage_groups = self.env['ems.fee.stage'].sudo()._read_group([], ['project_id'], ['__count'])
-        return {
-            'sections': [{'title': _('Invoicing, receipts and vendor matching'), 'tiles': tiles}],
-            'charts': [self._bars(_('Fee stages per project (top 10)'),
-                                  [{'label': p.display_name, 'value': c} for p, c in sorted(stage_groups, key=lambda x: -x[1])[:10]], fmt='int')],
-        }
-
-    # ------------------------------------------------------------------ audit
-    @api.model
-    def _dash_audit(self):
-        week_ago = fields.Datetime.now() - timedelta(days=7)
-        Log = self.env['ems.audit.log'].sudo()
-        recent = [('date', '>=', week_ago)]
-        issues = self.env['ems.data.issue'].sudo()
-        crit = issues.search_count([('state', '=', 'open'), ('severity', 'in', ('1_critical', '2_high'))])
-        tiles = [
-            self._tile(_('Changes last 7 days'), Log.search_count(recent), 'int', False, 'primary',
-                       self._act(_('Audit trail'), 'ems.audit.log', recent)),
-            self._tile(_('Price changes'), Log.search_count(recent + [('area', '=', 'price')]), 'int', False, 'warning',
-                       self._act(_('Price changes'), 'ems.audit.log', recent + [('area', '=', 'price')])),
-            self._tile(_('Rate changes'), Log.search_count(recent + [('area', '=', 'rate')]), 'int', False, 'warning',
-                       self._act(_('Rate changes'), 'ems.audit.log', recent + [('area', '=', 'rate')])),
-            self._tile(_('Milestone triggers'), Log.search_count(recent + [('area', '=', 'trigger')]), 'int', False, 'primary',
-                       self._act(_('Trigger changes'), 'ems.audit.log', recent + [('area', '=', 'trigger')])),
-            self._tile(_('Baseline changes'), Log.search_count(recent + [('area', '=', 'baseline')]), 'int', False, 'primary',
-                       self._act(_('Baseline changes'), 'ems.audit.log', recent + [('area', '=', 'baseline')])),
-            self._tile(_('Closures'), Log.search_count(recent + [('area', '=', 'closure')]), 'int', _('task and project closure'), 'muted',
-                       self._act(_('Closures'), 'ems.audit.log', recent + [('area', '=', 'closure')])),
-            self._tile(_('Open critical data issues'), crit, 'int', _('critical or high'), 'danger' if crit else 'success',
-                       self._act(_('Data issues'), 'ems.data.issue', [('state', '=', 'open'), ('severity', 'in', ('1_critical', '2_high'))])),
-            self._tile(_('Approval rules'), self.env['ems.approval.rule'].sudo().search_count([]), 'int',
-                       _('control gates covered'), 'muted', self._act(_('Approval matrix'), 'ems.approval.rule')),
-        ]
-        by_area = Log._read_group(recent, ['area'], ['__count'])
-        by_user = Log._read_group(recent, ['user_id'], ['__count'], order='__count desc', limit=8)
-        labels = dict(Log._fields['area'].selection)
-        return {
-            'sections': [{'title': _('Who changed what'), 'tiles': tiles}],
-            'charts': [
-                self._bars(_('Changes by area (7 days)'), [{'label': labels.get(a, a), 'value': c} for a, c in by_area], fmt='int'),
-                self._bars(_('Changes by user (7 days)'), [{'label': u.name or '-', 'value': c} for u, c in by_user], fmt='int'),
-            ],
         }

@@ -1,55 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <record id="partner_sol" model="res.partner">
-        <field name="name">SOL Properties Development LLC</field>
+    <!-- Fictional demo data shaped like the register in the EMS exe: clients, end clients and consultants are all
+         partners; projects carry a yy-nnnn code, a contract value, a delivery budget and a sub-consultant budget. -->
+    <record id="partner_alpha" model="res.partner">
+        <field name="name">Alpha Demo Developments LLC</field>
         <field name="is_company" eval="True"/>
         <field name="customer_rank">1</field>
         <field name="ems_category">company</field>
         <field name="ems_sector">Real estate development</field>
         <field name="ems_is_end_client" eval="True"/>
-        <field name="ems_client_payment_days">15</field>
+        <field name="ems_client_payment_days">30</field>
     </record>
-    <record id="project_szr" model="project.project">
-        <field name="name">Sheikh Zayed Road Tower + Car Park (Plot 3350144)</field>
-        <field name="ems_code">SZR-SOL</field>
-        <field name="partner_id" ref="partner_sol"/>
-        <field name="ems_service">Structural design review</field>
-        <field name="ems_contract_value">125000</field>
-        <field name="ems_client_po">PO 09-Sep-2025</field>
-        <field name="description">Pilot project. Award PO covers review items 1-7 only (AED 125,000 ex VAT). The AED 245,000 proposal is NOT the contract baseline.</field>
+    <record id="partner_owner" model="res.partner"><field name="name">Meridian Demo Properties PJSC</field><field name="is_company" eval="True"/><field name="customer_rank">1</field><field name="ems_category">company</field><field name="ems_sector">Real estate development</field><field name="ems_is_end_client" eval="True"/><field name="ems_client_payment_days">30</field></record>
+    <record id="partner_dev2" model="res.partner"><field name="name">Palm Demo Properties PJSC</field><field name="is_company" eval="True"/><field name="customer_rank">1</field><field name="ems_category">company</field><field name="ems_sector">Real estate development</field><field name="ems_is_end_client" eval="True"/><field name="ems_client_payment_days">30</field></record>
+    <record id="partner_arch" model="res.partner"><field name="name">Atelier Demo Architects</field><field name="is_company" eval="True"/><field name="customer_rank">1</field><field name="ems_category">company</field><field name="ems_sector">Architecture</field><field name="ems_is_consultant" eval="True"/><field name="ems_client_payment_days">45</field></record>
+    <record id="partner_hotel" model="res.partner"><field name="name">Marina Demo Hospitality LLC</field><field name="is_company" eval="True"/><field name="customer_rank">1</field><field name="ems_category">company</field><field name="ems_sector">Hospitality</field><field name="ems_is_end_client" eval="True"/><field name="ems_client_payment_days">30</field></record>
+
+    <record id="project_alpha" model="project.project">
+        <field name="name">Alpha Tower (B+G+40+R)</field>
+        <field name="ems_code">26-1101</field>
+        <field name="partner_id" ref="partner_arch"/>
+        <field name="ems_end_client_id" ref="partner_alpha"/>
+        <field name="ems_consultant_id" ref="partner_arch"/>
+        <field name="ems_service">STR DESIGN</field>
+        <field name="ems_contract_value">300000</field>
+        <field name="ems_delivery_budget">190000</field>
+        <field name="ems_sub_budget">20000</field>
+        <field name="ems_client_po">PO-ARC-2026-014</field>
+        <field name="ems_authority">Dubai Municipality (DM)</field>
     </record>
-
-    <!-- Additional demo customers, end clients and consultants -->
-    <record id="partner_meraas" model="res.partner"><field name="name">Meraas Demo Developments LLC</field><field name="is_company" eval="True"/><field name="customer_rank">1</field><field name="ems_category">company</field><field name="ems_sector">Master developer</field><field name="ems_client_payment_days">30</field></record>
-    <record id="partner_nakheel" model="res.partner"><field name="name">Palm Demo Properties PJSC</field><field name="is_company" eval="True"/><field name="customer_rank">1</field><field name="ems_category">company</field><field name="ems_sector">Real estate development</field><field name="ems_is_end_client" eval="True"/><field name="ems_client_payment_days">45</field></record>
-    <record id="partner_arch" model="res.partner"><field name="name">Atelier Demo Architects</field><field name="is_company" eval="True"/><field name="customer_rank">1</field><field name="ems_category">company</field><field name="ems_sector">Architecture</field><field name="ems_is_consultant" eval="True"/><field name="ems_client_payment_days">30</field></record>
-    <record id="partner_hotel" model="res.partner"><field name="name">Marina Demo Hospitality LLC</field><field name="is_company" eval="True"/><field name="customer_rank">1</field><field name="ems_category">company</field><field name="ems_sector">Hospitality</field><field name="ems_client_payment_days">60</field></record>
-
     <record id="project_marina" model="project.project">
         <field name="name">Marina Residential Tower (B+G+42+R)</field>
-        <field name="ems_code">MRN-ARC</field>
+        <field name="ems_code">26-1102</field>
         <field name="partner_id" ref="partner_arch"/>
-        <field name="ems_end_client_id" ref="partner_meraas"/>
-        <field name="ems_service">Structural design</field>
+        <field name="ems_end_client_id" ref="partner_owner"/>
+        <field name="ems_consultant_id" ref="partner_arch"/>
+        <field name="ems_service">STR DESIGN</field>
         <field name="ems_contract_value">380000</field>
         <field name="ems_delivery_budget">250000</field>
-        <field name="ems_client_po">PO-ARC-2026-014</field>
-        <field name="ems_authority">Dubai Municipality</field>
+        <field name="ems_client_po">PO-ARC-2026-015</field>
+        <field name="ems_authority">Dubai Municipality (DM)</field>
     </record>
     <record id="project_palm" model="project.project">
-        <field name="name">Palm Villas Cluster - Independent Review</field>
-        <field name="ems_code">PLM-NKH</field>
-        <field name="partner_id" ref="partner_nakheel"/>
-        <field name="ems_service">Third party structural review</field>
+        <field name="name">Palm Villas Cluster - Third Party Review</field>
+        <field name="ems_code">26-1103</field>
+        <field name="partner_id" ref="partner_dev2"/>
+        <field name="ems_service">3RD PARTY STR</field>
         <field name="ems_contract_value">96000</field>
         <field name="ems_delivery_budget">60000</field>
         <field name="ems_client_po">PO-NKH-7781</field>
     </record>
     <record id="project_hotel" model="project.project">
         <field name="name">Marina Boutique Hotel Podium</field>
-        <field name="ems_code">HTL-MDH</field>
+        <field name="ems_code">26-1104</field>
         <field name="partner_id" ref="partner_hotel"/>
-        <field name="ems_service">Site supervision</field>
+        <field name="ems_service">STR DESIGN</field>
         <field name="ems_contract_value">210000</field>
         <field name="ems_delivery_budget">140000</field>
         <field name="ems_client_po">PO-MDH-0420</field>

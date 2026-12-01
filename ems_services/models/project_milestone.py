@@ -5,6 +5,8 @@ class ProjectMilestone(models.Model):
     _inherit = 'project.milestone'
 
     ems_service_id = fields.Many2one('ems.project.service', string='Service', domain="[('project_id', '=', project_id)]")
+    ems_fee_stage_id = fields.Many2one('ems.fee.stage', string='Fee Stage', ondelete='set null',
+                                       help='The fee stage that is invoiced when this milestone is reached.')
     ems_date_start = fields.Date('Start')
     ems_budget_hours = fields.Float('Budget Hours')
     ems_owner_id = fields.Many2one('res.users', string='Owner')

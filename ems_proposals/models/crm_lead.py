@@ -12,14 +12,14 @@ class CrmLead(models.Model):
 
     ems_number = fields.Char('Proposal No.', copy=False, index=True, tracking=True)
     ems_category = fields.Selection([
-        ('3p', '3rd Party Review'), ('design', 'Design'), ('supervision', 'Supervision'),
-        ('other', 'Other'),
+        ('3p', '3rd Party'), ('design', 'Design'),
     ], string='Category', default='3p')
     ems_project_code = fields.Char('Project Code')
     ems_client_code = fields.Char('Client Code')
     ems_discipline = fields.Char('Discipline')
     ems_location = fields.Char('Location')
-    ems_plot = fields.Char('Plot No.')
+    ems_location_code = fields.Char('Location Code', help='Short location code used in the proposal folder name, for example DXB.')
+    ems_rfp_date = fields.Date('RFP Received')
     ems_end_client_id = fields.Many2one('res.partner', string='End Client')
     ems_scope = fields.Text('Scope')
     ems_revision_ids = fields.One2many('ems.lead.revision', 'lead_id', string='Revisions')
@@ -115,7 +115,7 @@ class CrmLead(models.Model):
             ('table', [
                 [_('Client'), self.partner_id.name or ''],
                 [_('End client'), self.ems_end_client_id.name or ''],
-                [_('Location / plot'), ' / '.join(filter(None, [self.ems_location, self.ems_plot]))],
+                [_('Location'), self.ems_location or ''],
                 [_('Discipline'), self.ems_discipline or ''],
                 [_('Latest revision'), self.ems_last_revision or ''],
                 [_('Fee (ex VAT)'), '%.2f' % self.ems_last_fee],
@@ -128,13 +128,13 @@ class CrmLead(models.Model):
             ('p', _('Fees exclude VAT. Optional services are quoted separately and are not part of the award until accepted.')),
         ]
         filename = 'Proposal %s.docx' % (self.ems_number or self.id)
-        doc = self.env['ems.document'].create({
-            'name': filename, 'category': 'proposal', 'filename': filename,
-            'file': base64.b64encode(build_docx(blocks)).decode(),
+        doc = self.env['ir.attachment'].create({
+            'name': filename, 'ems_category': 'proposal',
+            'datas': base64.b64encode(build_docx(blocks)).decode(),
             'res_model': self._name, 'res_id': self.id,
         })
         return {'type': 'ir.actions.act_url', 'target': 'self',
-                'url': '/web/content/ems.document/%s/file/%s?download=true' % (doc.id, filename)}
+                'url': '/web/content/%s?download=true' % doc.id}
 
     def action_unlink_project(self):
         self.write({'ems_project_id': False})
@@ -150,4 +150,4 @@ class CrmLeadDocs(models.Model):
     _inherit = 'crm.lead'
 
     ems_document_ids = fields.One2many(
-        'ems.document', 'res_id', string='Documents', domain=[('res_model', '=', 'crm.lead')])
+        'ir.attachment', 'res_id', string='Documents', domain=[('res_model', '=', 'crm.lead')])

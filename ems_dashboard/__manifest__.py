@@ -2,8 +2,8 @@
     'name': 'EMS Dashboards',
     'version': '20.0.1.0.0',
     'category': 'Services/EMS',
-    'summary': 'Register overview, payments, CRM funnel, portfolio, resource, project economics, finance and audit dashboards',
-    'depends': ['ems_finance', 'ems_migration'],
+    'summary': 'Register overview, payments, proposals funnel, portfolio and resource dashboards',
+    'depends': ['ems_proposals', 'ems_register', 'ems_payments', 'ems_planning'],
     'data': [
         'security/ir.access.csv',
         'views/dashboard_views.xml',

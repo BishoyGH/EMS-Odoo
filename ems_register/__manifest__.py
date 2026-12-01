@@ -9,6 +9,7 @@
         'data/ir_sequence_data.xml',
         'data/product_data.xml',
         'data/ems_loa_clause_data.xml',
+        'data/ems_loa_defaults.xml',
         'views/ems_loa_clause_views.xml',
         'views/purchase_order_views.xml',
         'views/project_views.xml',

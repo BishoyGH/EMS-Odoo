@@ -3,7 +3,11 @@ from odoo.exceptions import UserError
 
 
 class EmsMilestonesFromFees(models.TransientModel):
-    """Create one project milestone per fee stage (exe: Services > Milestones from fee stages)."""
+    """Create one project milestone per fee stage (exe: Services > Milestones from fee stages).
+
+    The milestone keeps a link to its fee stage, as in the exe: reaching the milestone is the
+    moment the stage can be invoiced.
+    """
     _name = 'ems.milestones.from.fees'
     _description = 'Milestones from Fee Stages'
 
@@ -28,14 +32,14 @@ class EmsMilestonesFromFees(models.TransientModel):
         Milestone = self.env['project.milestone']
         created = Milestone
         for stage in self.stage_ids.sorted('sequence'):
-            name = stage.name
-            if self.skip_existing and Milestone.search_count([('project_id', '=', self.project_id.id), ('name', '=', name)]):
+            if self.skip_existing and Milestone.search_count([('ems_fee_stage_id', '=', stage.id)]):
                 continue
             created |= Milestone.create({
-                'name': name, 'project_id': self.project_id.id, 'ems_service_id': self.service_id.id,
-                'ems_description': _('<p>Billing trigger: %s (%s%%)</p>') % (stage.trigger or '-', stage.percent),
+                'name': stage.name, 'project_id': self.project_id.id, 'ems_service_id': self.service_id.id,
+                'ems_fee_stage_id': stage.id,
             })
         return {
             'type': 'ir.actions.act_window', 'name': _('Milestones'), 'res_model': 'project.milestone',
-            'view_mode': 'list,form', 'domain': [('id', 'in', created.ids)] if created else [('project_id', '=', self.project_id.id)],
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', created.ids)] if created else [('project_id', '=', self.project_id.id)],
         }

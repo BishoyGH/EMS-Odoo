@@ -11,7 +11,7 @@
                     <field name="skip_existing"/>
                 </group>
                 <field name="stage_ids">
-                    <list><field name="sequence" widget="handle"/><field name="name"/><field name="trigger"/>
+                    <list><field name="sequence" widget="handle"/><field name="phase"/><field name="name"/>
                           <field name="percent"/><field name="amount"/></list>
                 </field>
                 <footer>

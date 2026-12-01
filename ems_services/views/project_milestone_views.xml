@@ -27,7 +27,7 @@
                     <group>
                         <group>
                             <field name="name"/><field name="project_id"/><field name="ems_service_id"/>
-                            <field name="ems_owner_id"/>
+                            <field name="ems_owner_id"/><field name="ems_fee_stage_id"/>
                         </group>
                         <group>
                             <field name="ems_date_start"/><field name="deadline"/>

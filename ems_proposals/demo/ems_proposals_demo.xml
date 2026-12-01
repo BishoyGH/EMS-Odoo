@@ -1,75 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <record id="lead_szr" model="crm.lead">
-        <field name="name">Sheikh Zayed Road Tower + Car Park (B+G+59+R)</field>
-        <field name="type">opportunity</field>
-        <field name="partner_id" ref="ems_base.partner_sol"/>
+    <!-- Proposal register as in the exe: P + yy + running number, categories 3rd Party / Design, a revision list per proposal. -->
+    <record id="lead_alpha" model="crm.lead">
+        <field name="name">Alpha Tower (B+G+40+R)</field><field name="type">opportunity</field>
+        <field name="ems_number">P26401</field>
+        <field name="partner_id" ref="ems_base.partner_arch"/><field name="ems_end_client_id" ref="ems_base.partner_alpha"/>
         <field name="stage_id" ref="stage_won"/>
-        <field name="ems_category">3p</field>
-        <field name="ems_plot">3350144</field>
-        <field name="ems_discipline">Structural review</field>
-        <field name="ems_awarded_value">125000</field>
-        <field name="ems_project_id" ref="ems_base.project_szr"/>
-        <field name="ems_scope">Proposal AED 245,000 ex VAT (review 125k + VE 45k + steel connection 35k + PT 40k). Awarded: review only.</field>
+        <field name="ems_category">design</field><field name="ems_discipline">STR</field><field name="ems_location">Dubai</field><field name="ems_location_code">DXB</field>
+        <field name="ems_scope">Structural design from concept to detail design, with authority submission support.</field>
+        <field name="expected_revenue">300000</field><field name="ems_awarded_value">300000</field><field name="ems_project_id" ref="ems_base.project_alpha"/>
     </record>
-    <record id="rev_szr_r00" model="ems.lead.revision">
-        <field name="lead_id" ref="lead_szr"/><field name="revision">R00</field>
-        <field name="date">2025-08-02</field><field name="amount">245000</field><field name="note">Initial submission</field>
-    </record>
-    <record id="rev_szr_r01" model="ems.lead.revision">
-        <field name="lead_id" ref="lead_szr"/><field name="revision">R01</field>
-        <field name="date">2025-08-20</field><field name="amount">245000</field><field name="note">Revised proposal</field>
-    </record>
+    <record id="rev_alpha_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_alpha"/><field name="revision">R0</field><field name="date" eval="(DateTime.today() + relativedelta(days=-210)).strftime('%Y-%m-%d')"/><field name="amount">340000</field><field name="note">Initial submission</field></record>
+    <record id="rev_alpha_r01" model="ems.lead.revision"><field name="lead_id" ref="lead_alpha"/><field name="revision">R1</field><field name="date" eval="(DateTime.today() + relativedelta(days=-180)).strftime('%Y-%m-%d')"/><field name="amount">300000</field><field name="note">Revised after negotiation, awarded</field></record>
 
-    <!-- Pipeline across all stages (dates relative to install date) -->
     <record id="lead_rfp" model="crm.lead">
-        <field name="name">Jumeirah Mixed-Use Podium - Structural Design</field><field name="type">opportunity</field>
-        <field name="partner_id" ref="ems_base.partner_meraas"/><field name="stage_id" ref="stage_rfp"/>
-        <field name="ems_category">design</field><field name="ems_discipline">Structural design</field>
-        <field name="expected_revenue">420000</field><field name="ems_location">Jumeirah, Dubai</field><field name="ems_next_follow_up" eval="(DateTime.today() + relativedelta(days=3)).strftime('%Y-%m-%d')"/><field name="ems_next_follow_up_method">call</field>
+        <field name="name">Jumeirah Mixed-Use Podium</field><field name="type">opportunity</field><field name="ems_number">P26420</field>
+        <field name="partner_id" ref="ems_base.partner_owner"/><field name="stage_id" ref="stage_rfp"/>
+        <field name="ems_category">design</field><field name="ems_discipline">STR</field><field name="ems_location">Jumeirah, Dubai</field><field name="ems_location_code">DXB</field>
+        <field name="ems_rfp_date" eval="(DateTime.today() + relativedelta(days=-5)).strftime('%Y-%m-%d')"/>
+        <field name="expected_revenue">420000</field><field name="ems_next_follow_up" eval="(DateTime.today() + relativedelta(days=3)).strftime('%Y-%m-%d')"/><field name="ems_next_follow_up_method">call</field>
     </record>
     <record id="lead_sub" model="crm.lead">
-        <field name="name">Business Bay Office Tower - 3rd Party Review</field><field name="type">opportunity</field>
+        <field name="name">Business Bay Office Tower</field><field name="type">opportunity</field><field name="ems_number">P26418</field>
         <field name="partner_id" ref="ems_base.partner_arch"/><field name="stage_id" ref="stage_submitted"/>
-        <field name="ems_category">3p</field><field name="ems_discipline">Structural review</field>
-        <field name="expected_revenue">150000</field><field name="ems_location">Business Bay</field><field name="ems_follow_up_date" eval="(DateTime.today() + relativedelta(days=-14)).strftime('%Y-%m-%d')"/><field name="ems_follow_up_method">email</field><field name="ems_next_follow_up" eval="(DateTime.today() + relativedelta(days=-2)).strftime('%Y-%m-%d')"/><field name="ems_next_follow_up_method">email</field>
+        <field name="ems_category">3p</field><field name="ems_discipline">STR</field><field name="ems_scope">3RD PARTY STR</field><field name="ems_location">Business Bay, Dubai</field><field name="ems_location_code">DXB</field>
+        <field name="expected_revenue">150000</field><field name="ems_follow_up_date" eval="(DateTime.today() + relativedelta(days=-14)).strftime('%Y-%m-%d')"/><field name="ems_follow_up_method">email</field><field name="ems_next_follow_up" eval="(DateTime.today() + relativedelta(days=-2)).strftime('%Y-%m-%d')"/><field name="ems_next_follow_up_method">call</field>
     </record>
-    <record id="rev_sub_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_sub"/><field name="revision">R00</field><field name="date" eval="(DateTime.today() + relativedelta(days=-30)).strftime('%Y-%m-%d')"/><field name="amount">150000</field><field name="note">Initial submission</field></record>
-    <record id="lead_neg" model="crm.lead">
-        <field name="name">Al Quoz Warehouse Complex - Design</field><field name="type">opportunity</field>
-        <field name="partner_id" ref="ems_base.partner_hotel"/><field name="stage_id" ref="stage_negotiation"/>
-        <field name="ems_category">design</field><field name="ems_discipline">Structural design</field>
-        <field name="expected_revenue">275000</field><field name="ems_competitor">Competitor A</field><field name="ems_competitor_fee">240000</field><field name="ems_client_response">Asked for 10% reduction and shorter programme.</field><field name="ems_next_follow_up" eval="(DateTime.today() + relativedelta(days=5)).strftime('%Y-%m-%d')"/><field name="ems_next_follow_up_method">meeting</field>
-    </record>
-    <record id="rev_neg_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_neg"/><field name="revision">R00</field><field name="date" eval="(DateTime.today() + relativedelta(days=-60)).strftime('%Y-%m-%d')"/><field name="amount">275000</field><field name="note">Initial submission</field></record>
-    <record id="rev_neg_r01" model="ems.lead.revision"><field name="lead_id" ref="lead_neg"/><field name="revision">R01</field><field name="date" eval="(DateTime.today() + relativedelta(days=-20)).strftime('%Y-%m-%d')"/><field name="amount">255000</field><field name="note">Revised after negotiation</field></record>
+    <record id="rev_sub_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_sub"/><field name="revision">R0</field><field name="date" eval="(DateTime.today() + relativedelta(days=-30)).strftime('%Y-%m-%d')"/><field name="amount">150000</field><field name="note">Initial submission</field></record>
     <record id="lead_hold" model="crm.lead">
-        <field name="name">Dubai Hills Villas - Supervision</field><field name="type">opportunity</field>
-        <field name="partner_id" ref="ems_base.partner_nakheel"/><field name="stage_id" ref="stage_on_hold"/>
-        <field name="ems_category">supervision</field><field name="ems_discipline">Site supervision</field>
-        <field name="expected_revenue">180000</field><field name="ems_client_response">Client re-phasing project; revisit next quarter.</field>
+        <field name="name">Dubai Hills Villas</field><field name="type">opportunity</field><field name="ems_number">P26391</field>
+        <field name="partner_id" ref="ems_base.partner_dev2"/><field name="stage_id" ref="stage_on_hold"/>
+        <field name="ems_category">design</field><field name="ems_discipline">STR</field>
+        <field name="expected_revenue">180000</field><field name="ems_client_response">Client re-phasing the project; revisit next quarter.</field>
     </record>
-    <record id="rev_hold_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_hold"/><field name="revision">R00</field><field name="date" eval="(DateTime.today() + relativedelta(days=-90)).strftime('%Y-%m-%d')"/><field name="amount">180000</field><field name="note">Initial submission</field></record>
+    <record id="rev_hold_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_hold"/><field name="revision">R0</field><field name="date" eval="(DateTime.today() + relativedelta(days=-90)).strftime('%Y-%m-%d')"/><field name="amount">180000</field><field name="note">Initial submission</field></record>
     <record id="lead_lost" model="crm.lead">
-        <field name="name">JLT Tower Retrofit - Review</field><field name="type">opportunity</field>
+        <field name="name">JLT Tower Retrofit</field><field name="type">opportunity</field><field name="ems_number">P26377</field>
         <field name="partner_id" ref="ems_base.partner_arch"/><field name="stage_id" ref="stage_submitted"/>
-        <field name="ems_category">3p</field><field name="ems_discipline">Structural review</field>
-        <field name="expected_revenue">95000</field><field name="active" eval="False"/><field name="lost_reason_id" ref="lost_price"/><field name="ems_competitor">Competitor B</field><field name="ems_competitor_fee">70000</field>
+        <field name="ems_category">3p</field><field name="ems_discipline">STR</field>
+        <field name="expected_revenue">95000</field><field name="active" eval="False"/><field name="lost_reason_id" ref="lost_lost"/><field name="ems_competitor">Competitor B</field><field name="ems_competitor_fee">70000</field>
     </record>
-    <record id="rev_lost_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_lost"/><field name="revision">R00</field><field name="date" eval="(DateTime.today() + relativedelta(days=-120)).strftime('%Y-%m-%d')"/><field name="amount">95000</field><field name="note">Initial submission</field></record>
+    <record id="rev_lost_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_lost"/><field name="revision">R0</field><field name="date" eval="(DateTime.today() + relativedelta(days=-120)).strftime('%Y-%m-%d')"/><field name="amount">95000</field><field name="note">Initial submission</field></record>
     <record id="lead_won_marina" model="crm.lead">
-        <field name="name">Marina Residential Tower (B+G+42+R) - Design</field><field name="type">opportunity</field>
-        <field name="partner_id" ref="ems_base.partner_arch"/><field name="stage_id" ref="stage_won"/>
-        <field name="ems_category">design</field><field name="ems_discipline">Structural design</field>
+        <field name="name">Marina Residential Tower (B+G+42+R)</field><field name="type">opportunity</field><field name="ems_number">P26352</field>
+        <field name="partner_id" ref="ems_base.partner_arch"/><field name="ems_end_client_id" ref="ems_base.partner_owner"/><field name="stage_id" ref="stage_won"/>
+        <field name="ems_category">design</field><field name="ems_discipline">STR</field>
         <field name="expected_revenue">380000</field><field name="ems_awarded_value">380000</field><field name="ems_project_id" ref="ems_base.project_marina"/>
     </record>
-    <record id="rev_won_m_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_won_marina"/><field name="revision">R00</field><field name="date" eval="(DateTime.today() + relativedelta(days=-200)).strftime('%Y-%m-%d')"/><field name="amount">400000</field><field name="note">Initial submission</field></record>
-    <record id="rev_won_m_r01" model="ems.lead.revision"><field name="lead_id" ref="lead_won_marina"/><field name="revision">R01</field><field name="date" eval="(DateTime.today() + relativedelta(days=-170)).strftime('%Y-%m-%d')"/><field name="amount">380000</field><field name="note">Awarded revision</field></record>
+    <record id="rev_won_m_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_won_marina"/><field name="revision">R0</field><field name="date" eval="(DateTime.today() + relativedelta(days=-200)).strftime('%Y-%m-%d')"/><field name="amount">400000</field><field name="note">Initial submission</field></record>
+    <record id="rev_won_m_r01" model="ems.lead.revision"><field name="lead_id" ref="lead_won_marina"/><field name="revision">R1</field><field name="date" eval="(DateTime.today() + relativedelta(days=-170)).strftime('%Y-%m-%d')"/><field name="amount">380000</field><field name="note">Awarded revision</field></record>
     <record id="lead_won_palm" model="crm.lead">
-        <field name="name">Palm Villas Cluster - Review</field><field name="type">opportunity</field>
-        <field name="partner_id" ref="ems_base.partner_nakheel"/><field name="stage_id" ref="stage_won"/>
-        <field name="ems_category">3p</field><field name="ems_discipline">Structural review</field>
+        <field name="name">Palm Villas Cluster</field><field name="type">opportunity</field><field name="ems_number">P26360</field>
+        <field name="partner_id" ref="ems_base.partner_dev2"/><field name="stage_id" ref="stage_won"/>
+        <field name="ems_category">3p</field><field name="ems_discipline">STR</field><field name="ems_scope">3RD PARTY STR</field>
         <field name="expected_revenue">96000</field><field name="ems_awarded_value">96000</field><field name="ems_project_id" ref="ems_base.project_palm"/>
     </record>
-    <record id="rev_won_p_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_won_palm"/><field name="revision">R00</field><field name="date" eval="(DateTime.today() + relativedelta(days=-150)).strftime('%Y-%m-%d')"/><field name="amount">96000</field><field name="note">Initial submission</field></record>
+    <record id="rev_won_p_r00" model="ems.lead.revision"><field name="lead_id" ref="lead_won_palm"/><field name="revision">R0</field><field name="date" eval="(DateTime.today() + relativedelta(days=-150)).strftime('%Y-%m-%d')"/><field name="amount">96000</field><field name="note">Initial submission</field></record>
 </odoo>

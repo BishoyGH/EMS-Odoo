@@ -27,7 +27,8 @@
                             <field name="ems_client_code"/>
                             <field name="ems_discipline"/>
                             <field name="ems_location"/>
-                            <field name="ems_plot"/>
+                            <field name="ems_location_code"/>
+                            <field name="ems_rfp_date"/>
                             <field name="ems_end_client_id"/>
                             <field name="ems_project_id"/>
                         </group>
@@ -175,7 +176,7 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page string="Documents" name="ems_documents" groups="ems_base.group_ems_user">
-                    <field name="ems_document_ids" context="{'default_res_model': 'crm.lead'}"/>
+                    <field name="ems_document_ids" context="{'default_res_model': 'crm.lead', 'list_view_ref': 'ems_base.view_ems_attachment_list'}"/>
                 </page>
             </xpath>
         </field>

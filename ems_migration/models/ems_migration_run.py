@@ -19,7 +19,7 @@ LEAD_STAGES = {
     'on_hold': 'On Hold',
 }
 METHODS = {'email': 'email', 'call': 'call', 'meeting': 'meeting', 'whatsapp': 'whatsapp'}
-CATEGORY = {'3rd party': '3p', 'design': 'design', 'supervision': 'supervision'}
+CATEGORY = {'3rd party': '3p', 'design': 'design'}
 PARTNER_CATEGORY = {'company / legal entity': 'company', 'licensed freelancer': 'freelancer',
                     'individual consultant': 'individual'}
 EMPLOYMENT = {'full-time': 'full', 'part-time': 'part', 'contractor': 'contract', 'freelancer': 'freelance',
@@ -152,8 +152,7 @@ class EmsMigrationRun(models.Model):
                     raise UserError(_('Unsupported backup: expected schema version 2.'))
                 self = self.with_context(
                     tracking_disable=True, mail_create_nosubscribe=True, mail_auto_subscribe_no_notify=True,
-                    mail_notrack=True, ems_no_audit=True, ems_skip_approval=True, ems_timesheet_system=True,
-                    mail_activity_quick_update=True, no_vat_validation=True)
+                    mail_notrack=True, mail_activity_quick_update=True, no_vat_validation=True)
                 self._migrate(conn)
             finally:
                 conn.close()
@@ -295,11 +294,12 @@ class EmsMigrationRun(models.Model):
                 scope = ('%s\nEnd client (legacy): %s' % (scope, r['x_end_client'])).strip()
             vals = {
                 'name': r['name'], 'type': 'opportunity', 'partner_id': self._ref('res_partner', r['partner_id']) or False,
-                'ems_number': _s(r['x_number']), 'ems_category': CATEGORY.get((_s(r['x_category']) or '').lower(), 'other'),
+                'ems_number': _s(r['x_number']), 'ems_category': CATEGORY.get((_s(r['x_category']) or '').lower(), '3p'),
                 'ems_project_code': _s(r['x_project_code']), 'ems_client_code': _s(r['x_client_code']),
                 'contact_name': _s(r['x_contact_name']), 'email_from': _s(r['x_contact_email']),
                 'phone': _s(r['x_contact_phone']), 'ems_scope': scope or False,
                 'ems_discipline': _s(r['x_discipline']), 'ems_location': _s(r['x_location']),
+                'ems_location_code': _s(r['x_location_code']),
                 'stage_id': stage.id, 'ems_awarded_value': r['x_awarded_value'] or 0.0,
                 'ems_rfp_date': _date(r['date_open']), 'date_deadline': _date(r['date_deadline']),
                 'ems_register_code': _s(r['x_register_code']), 'ems_competitor': _s(r['x_competitor']),
@@ -332,7 +332,7 @@ class EmsMigrationRun(models.Model):
                 c['skipped'] += 1
                 continue
             self._upsert('ems.lead.revision', 'crm_lead_revision', r['id'], {
-                'lead_id': lead_id, 'revision': r['revision'] or 'R00', 'date': _date(r['date']) or fields.Date.today(),
+                'lead_id': lead_id, 'revision': 'R%d' % _int(r['revision'], 0), 'date': _date(r['date']) or fields.Date.today(),
                 'amount': r['amount'] or 0.0, 'note': _s(r['note'])}, c)
 
     def _project_stage(self, name):
@@ -375,14 +375,10 @@ class EmsMigrationRun(models.Model):
             if not project_id:
                 c['skipped'] += 1
                 continue
-            project = self.env['project.project'].browse(project_id)
-            percent = r['percent'] or 0.0
-            amount = r['amount'] or 0.0
-            expected = project.ems_contract_value * percent / 100.0
-            basis = 'percent' if percent and abs(expected - amount) <= 1.0 else 'fixed'
             vals = {'project_id': project_id, 'sequence': r['sequence'] or 10, 'phase': _s(r['phase']),
-                    'name': r['name'] or 'Stage', 'percent': percent, 'basis': basis, 'amount': amount,
-                    'progress': r['progress'] or 0.0}
+                    'name': r['name'] or 'Stage', 'percent': r['percent'] or 0.0,
+                    'basis': r['basis'] or 0.0,  # value of the phase the percentage applies to (0 = contract)
+                    'amount': r['amount'] or 0.0, 'progress': r['progress'] or 0.0}
             self._upsert('ems.fee.stage', 'x_fee_stage', r['id'], vals, c)
 
     def _m_invoices(self, conn, c):
@@ -490,11 +486,10 @@ class EmsMigrationRun(models.Model):
                 continue
             vals['order_line'] = lines
             po = self.env['purchase.order'].create(vals)
-            if not po.ems_project_id:
-                po.ems_overhead = True
             for ms in conn.execute('SELECT * FROM purchase_payment_milestone WHERE order_id = ? ORDER BY sequence', (r['id'],)):
                 self.env['ems.po.milestone'].create({
-                    'order_id': po.id, 'name': ms['name'] or 'Milestone', 'percent': ms['percent'] or 0.0})
+                    'order_id': po.id, 'sequence': ms['sequence'] or 10, 'name': ms['name'] or 'Milestone',
+                    'percent': ms['percent'] or 0.0, 'amount': ms['amount'] or 0.0, 'due_on': _s(ms['due_on'])})
             if r['state'] in ('purchase', 'done'):
                 po.button_confirm()
             self.env['ir.model.data'].sudo().create({
@@ -574,18 +569,18 @@ class EmsMigrationRun(models.Model):
                 continue
             data = r['datas']
             vals = {
-                'name': r['name'], 'filename': r['name'], 'res_model': model, 'res_id': res_id,
-                'category': DOC_CATEGORY.get((_s(r['x_category']) or 'other').lower(), 'other'),
-                'note': _s(r['description']) or ('Legacy path: %s' % r['store_fname'] if _s(r['store_fname']) else False),
+                'name': r['name'], 'res_model': model, 'res_id': res_id,
+                'ems_category': DOC_CATEGORY.get((_s(r['x_category']) or 'other').lower(), 'other'),
+                'description': _s(r['description']) or ('Legacy path: %s' % r['store_fname'] if _s(r['store_fname']) else False),
             }
             if isinstance(data, bytes):
-                vals['file'] = base64.b64encode(data).decode()
+                vals['datas'] = base64.b64encode(data).decode()
             elif isinstance(data, str) and data:
-                vals['file'] = data
+                vals['datas'] = data
             else:
                 self._issue(_('Attachment "%s" has no file content in the backup (legacy path %s): copy it manually.') % (
                     r['name'], r['store_fname']), '4_low', 'attachment_missing')
-            self._upsert('ems.document', 'ir_attachment', r['id'], vals, c)
+            self._upsert('ir.attachment', 'ir_attachment', r['id'], vals, c)
 
     def _m_chatter(self, conn, c):
         for r in conn.execute('SELECT * FROM mail_message ORDER BY id'):
@@ -638,13 +633,16 @@ class EmsMigrationRun(models.Model):
                 self._issue(_('Possible duplicate proposals: %s') % ', '.join(
                     str(x['x_number'] or x['id']) for x in rows), '3_medium', 'duplicate_lead', lead,
                     resolution=_('Merge or archive the duplicates.'))
-        # 4. fee stages that do not add to 100 % of the contract
-        for r in conn.execute("""SELECT project_id, SUM(percent) AS pct FROM x_fee_stage
-                                 WHERE percent > 0 GROUP BY project_id HAVING ABS(SUM(percent) - 100) > 0.5"""):
+        # 4. fee stages whose amounts do not add up to the contract value
+        for r in conn.execute("""SELECT s.project_id, SUM(s.amount) AS total, p.x_contract_value AS contract
+                                 FROM x_fee_stage s JOIN project_project p ON p.id = s.project_id
+                                 GROUP BY s.project_id HAVING ABS(SUM(s.amount) - p.x_contract_value) > 1"""):
             project = Project.browse(self._ref('project_project', r['project_id']))
             if project:
-                self._issue(_('Fee stages of %(p)s add up to %(v).1f%%, not 100%%.', p=project.display_name, v=r['pct']),
-                            '3_medium', 'fee_not_100', project, resolution=_('Correct the fee stages.'))
+                self._issue(_('Fee stages of %(p)s add up to %(v).2f, but the contract value is %(c).2f.',
+                              p=project.display_name, v=r['total'], c=r['contract'] or 0.0),
+                            '3_medium', 'fee_not_100', project,
+                            resolution=_('Check the stage percentages and bases, or the contract value / variations.'))
         # 5. unpaid invoices
         for r in conn.execute("""SELECT project_id, COUNT(*) AS n, SUM(amount_untaxed - COALESCE(x_amount_paid,0)) AS open
                                  FROM x_client_invoice WHERE payment_state != 'paid' GROUP BY project_id"""):

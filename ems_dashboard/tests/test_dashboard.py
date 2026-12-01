@@ -24,6 +24,4 @@ class TestEmsDashboard(TransactionCase):
         dash = self.env['ems.dashboard'].with_user(plain)
         dash.get_dashboard('register')
         with self.assertRaises(AccessError):
-            dash.get_dashboard('economics')
-        with self.assertRaises(AccessError):
-            dash.get_dashboard('audit')
+            dash.get_dashboard('economics')  # no longer exists

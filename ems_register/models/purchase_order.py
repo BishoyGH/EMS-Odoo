@@ -30,7 +30,7 @@ class PurchaseOrder(models.Model):
     # Payment terms
     ems_advance_pct = fields.Float('Advance %')
     ems_retention_pct = fields.Float('Retention %')
-    ems_retention_release = fields.Char('Retention Release')
+    ems_retention_release = fields.Char('Retention Release', default='On acceptance of the final deliverables')
     ems_payment_days = fields.Integer('Payment Days', default=30)
     ems_milestone_ids = fields.One2many('ems.po.milestone', 'order_id', string='Payment Milestones')
     ems_milestone_pct = fields.Float('Milestones Total %', compute='_compute_milestone_pct')
@@ -40,10 +40,10 @@ class PurchaseOrder(models.Model):
     ems_liability_cap = fields.Char('Liability Cap')
     ems_insurance = fields.Char('Insurance')
     ems_delay_damages = fields.Char('Delay Damages')
-    ems_notice_days = fields.Integer('Notice Days')
-    ems_cure_days = fields.Integer('Cure Days')
-    ems_restriction_months = fields.Integer('Restriction (months)')
-    ems_review_days = fields.Integer('Review Days')
+    ems_notice_days = fields.Integer('Notice Days', default=14)
+    ems_cure_days = fields.Integer('Cure Days', default=14)
+    ems_restriction_months = fields.Integer('Restriction (months)', default=12)
+    ems_review_days = fields.Integer('Review Days', default=10)
     ems_rep_id = fields.Many2one('res.users', string='EMS Representative')
     ems_notice_email = fields.Char('Notice Email')
     ems_special_conditions = fields.Html('Special Conditions')
@@ -150,4 +150,4 @@ class PurchaseOrderDocs(models.Model):
     _inherit = 'purchase.order'
 
     ems_document_ids = fields.One2many(
-        'ems.document', 'res_id', string='Documents', domain=[('res_model', '=', 'purchase.order')])
+        'ir.attachment', 'res_id', string='Documents', domain=[('res_model', '=', 'purchase.order')])

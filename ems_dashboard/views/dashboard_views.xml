@@ -25,19 +25,4 @@
         <field name="tag">ems_dashboard</field>
         <field name="context">{'ems_dashboard_kind': 'resource'}</field>
     </record>
-    <record id="action_ems_dash_economics" model="ir.actions.client">
-        <field name="name">Project economics</field>
-        <field name="tag">ems_dashboard</field>
-        <field name="context">{'ems_dashboard_kind': 'economics'}</field>
-    </record>
-    <record id="action_ems_dash_finance" model="ir.actions.client">
-        <field name="name">Finance</field>
-        <field name="tag">ems_dashboard</field>
-        <field name="context">{'ems_dashboard_kind': 'finance'}</field>
-    </record>
-    <record id="action_ems_dash_audit" model="ir.actions.client">
-        <field name="name">Audit and controls</field>
-        <field name="tag">ems_dashboard</field>
-        <field name="context">{'ems_dashboard_kind': 'audit'}</field>
-    </record>
 </odoo>

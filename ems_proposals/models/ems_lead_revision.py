@@ -7,7 +7,7 @@ class EmsLeadRevision(models.Model):
     _order = 'date desc, id desc'
 
     lead_id = fields.Many2one('crm.lead', required=True, ondelete='cascade', index=True)
-    revision = fields.Char(required=True, default='R00')
+    revision = fields.Char(required=True, default='R0')
     date = fields.Date(default=fields.Date.context_today, required=True)
     currency_id = fields.Many2one('res.currency', related='lead_id.company_currency', store=True)
     amount = fields.Monetary(required=True)

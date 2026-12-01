@@ -23,8 +23,8 @@ class TestEmsFlow(TransactionCase):
     def test_proposal_revisions_and_project(self):
         lead = self.env['crm.lead'].create({'name': 'Bid', 'type': 'opportunity', 'partner_id': self.client.id})
         self.assertTrue(lead.ems_number)
-        self.env['ems.lead.revision'].create({'lead_id': lead.id, 'revision': 'R00', 'amount': 245000})
-        self.env['ems.lead.revision'].create({'lead_id': lead.id, 'revision': 'R01', 'amount': 125000,
+        self.env['ems.lead.revision'].create({'lead_id': lead.id, 'revision': 'R0', 'amount': 245000})
+        self.env['ems.lead.revision'].create({'lead_id': lead.id, 'revision': 'R1', 'amount': 125000,
                                               'date': '2099-01-01'})
         self.assertEqual(lead.ems_first_fee, 245000)
         self.assertEqual(lead.ems_last_fee, 125000)
@@ -50,16 +50,38 @@ class TestEmsFlow(TransactionCase):
         self.assertEqual(self.project.ems_committed, 8000)
         self.assertEqual(self.project.ems_sub_balance, 2000)
 
+    def test_fee_stage_amount_uses_phase_basis(self):
+        """Percentages apply to the phase value (basis); basis 0 means the whole contract."""
+        contract = self.env['ems.fee.stage'].create({
+            'project_id': self.project.id, 'name': 'M1', 'percent': 25})
+        self.assertEqual(contract.amount, 25000)
+        phase = self.env['ems.fee.stage'].create({
+            'project_id': self.project.id, 'phase': 'Concept stage', 'basis': 40000,
+            'name': 'Upon submission of the concept design', 'percent': 50})
+        self.assertEqual(phase.amount, 20000)
+        phase.basis = 60000
+        self.assertEqual(phase.amount, 30000)
+
     def test_fee_stage_invoice(self):
         stage = self.env['ems.fee.stage'].create({
             'project_id': self.project.id, 'name': 'M1', 'percent': 25})
-        self.assertEqual(stage.amount, 25000)
-        with self.assertRaises(UserError):
-            stage.action_invoice_stage()
-        stage.eligible = True
         stage.action_invoice_stage()
         self.assertEqual(stage.state, 'invoiced')
         self.assertEqual(stage.invoice_ids.ems_project_id, self.project)
+        self.assertEqual(stage.invoice_ids.amount_untaxed, 25000)
+        with self.assertRaises(UserError):
+            stage.action_invoice_stage()
+
+    def test_milestone_from_fee_stage(self):
+        stage = self.env['ems.fee.stage'].create({
+            'project_id': self.project.id, 'name': 'Upon IFC issue', 'percent': 50})
+        wizard = self.env['ems.milestones.from.fees'].create({
+            'project_id': self.project.id, 'stage_ids': [(6, 0, stage.ids)]})
+        wizard.action_confirm()
+        milestone = self.env['project.milestone'].search([('ems_fee_stage_id', '=', stage.id)])
+        self.assertEqual(milestone.name, 'Upon IFC issue')
+        wizard.action_confirm()
+        self.assertEqual(self.env['project.milestone'].search_count([('ems_fee_stage_id', '=', stage.id)]), 1)
 
     def test_allocation_hours_cost_and_rates_group(self):
         grade = self.env['ems.grade'].create({'code': 'T1', 'name': 'T', 'cost_rate': 100})

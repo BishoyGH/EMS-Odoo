@@ -39,4 +39,4 @@ class ProjectProject(models.Model):
         return super().create(vals_list)
 
     ems_document_ids = fields.One2many(
-        'ems.document', 'res_id', string='Documents', domain=[('res_model', '=', 'project.project')])
+        'ir.attachment', 'res_id', string='Documents', domain=[('res_model', '=', 'project.project')])

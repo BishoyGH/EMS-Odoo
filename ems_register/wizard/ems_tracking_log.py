@@ -12,7 +12,7 @@ COLUMNS = [
     ('Status', lambda po: dict(po._fields['state'].selection).get(po.state, po.state)),
     ('Vendor', lambda po: po.partner_id.name or ''),
     ('Project Code', lambda po: po.ems_project_id.ems_code or ''),
-    ('Project', lambda po: po.ems_project_id.name or ('Office Overhead' if getattr(po, 'ems_overhead', False) else '')),
+    ('Project', lambda po: po.ems_project_id.name or ''),
     ('Client', lambda po: po.ems_project_id.partner_id.name or ''),
     ('Quotation Ref.', lambda po: po.ems_quotation_ref or ''),
     ('Quotation Date', lambda po: po.ems_quotation_date or ''),

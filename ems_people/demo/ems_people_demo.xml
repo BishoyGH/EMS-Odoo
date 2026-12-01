@@ -1,34 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <record id="grade_principal" model="ems.grade"><field name="code">PRN</field><field name="name">Principal</field><field name="sequence">1</field><field name="charge_rate">500</field></record>
-    <record id="grade_senior" model="ems.grade"><field name="code">SNR</field><field name="name">Senior Engineer</field><field name="sequence">2</field><field name="charge_rate">200</field></record>
-    <record id="grade_engineer" model="ems.grade"><field name="code">ENG</field><field name="name">Engineer</field><field name="sequence">3</field><field name="charge_rate">150</field></record>
-    <record id="grade_junior" model="ems.grade"><field name="code">JNR</field><field name="name">Junior Engineer</field><field name="sequence">4</field><field name="charge_rate">100</field></record>
+    <!-- Grades are lettered (A, B, C, D) in the exe. The rates are fictional demo values. -->
+    <record id="grade_a" model="ems.grade"><field name="code">A</field><field name="name">Grade A</field><field name="sequence">10</field><field name="charge_rate">500</field><field name="cost_rate">260</field></record>
+    <record id="grade_b" model="ems.grade"><field name="code">B</field><field name="name">Grade B</field><field name="sequence">20</field><field name="charge_rate">250</field><field name="cost_rate">130</field></record>
+    <record id="grade_c" model="ems.grade"><field name="code">C</field><field name="name">Grade C</field><field name="sequence">30</field><field name="charge_rate">170</field><field name="cost_rate">85</field></record>
+    <record id="grade_d" model="ems.grade"><field name="code">D</field><field name="name">Grade D</field><field name="sequence">40</field><field name="charge_rate">100</field><field name="cost_rate">50</field></record>
 
-    <record id="emp_mehdi" model="hr.employee"><field name="name">Mehdi Esmaeili</field><field name="ems_code">E001</field><field name="ems_grade_id" ref="grade_principal"/></record>
-    <record id="emp_abraam" model="hr.employee"><field name="name">Abraam Emil</field><field name="ems_code">E002</field><field name="ems_grade_id" ref="grade_principal"/></record>
-    <record id="emp_zahra" model="hr.employee"><field name="name">Zahra Aynedar</field><field name="ems_code">E003</field><field name="ems_grade_id" ref="grade_engineer"/></record>
-    <record id="emp_behairy" model="hr.employee"><field name="name">Behairy Ahmed</field><field name="ems_code">E004</field><field name="ems_grade_id" ref="grade_senior"/></record>
-    <record id="emp_suzanne" model="hr.employee"><field name="name">Suzanne Alboudi</field><field name="ems_code">E005</field><field name="ems_grade_id" ref="grade_engineer"/></record>
-    <record id="emp_michellyn" model="hr.employee"><field name="name">Michellyn Abaquin</field><field name="ems_code">E006</field><field name="ems_grade_id" ref="grade_junior"/></record>
+    <record id="emp_principal" model="hr.employee"><field name="name">Demo Principal</field><field name="job_title">Principal Partner</field><field name="ems_code">E001</field><field name="ems_grade_id" ref="grade_a"/><field name="ems_employment_type">full</field><field name="ems_date_start">2018-01-01</field></record>
+    <record id="emp_associate" model="hr.employee"><field name="name">Demo Associate Partner</field><field name="job_title">Associate Partner</field><field name="ems_code">E002</field><field name="ems_grade_id" ref="grade_a"/><field name="ems_employment_type">full</field><field name="ems_date_start">2019-03-01</field></record>
+    <record id="emp_lead" model="hr.employee"><field name="name">Demo Team Lead</field><field name="job_title">Structural Team Lead</field><field name="ems_code">E003</field><field name="ems_grade_id" ref="grade_b"/><field name="ems_employment_type">full</field><field name="ems_date_start">2021-02-01</field></record>
+    <record id="emp_senior" model="hr.employee"><field name="name">Demo Senior Engineer</field><field name="job_title">Sr. Structural Engineer</field><field name="ems_code">E004</field><field name="ems_grade_id" ref="grade_c"/><field name="ems_employment_type">full</field><field name="ems_date_start">2022-06-15</field></record>
+    <record id="emp_engineer" model="hr.employee"><field name="name">Demo Engineer</field><field name="job_title">Structural Engineer</field><field name="ems_code">E005</field><field name="ems_grade_id" ref="grade_c"/><field name="ems_employment_type">full</field><field name="ems_date_start">2023-09-01</field></record>
+    <record id="emp_admin" model="hr.employee"><field name="name">Demo Document Controller</field><field name="job_title">Document Controller</field><field name="ems_code">E006</field><field name="ems_grade_id" ref="grade_d"/><field name="ems_employment_type">full</field><field name="ems_plannable" eval="False"/></record>
+    <record id="emp_freelance" model="hr.employee"><field name="name">Demo Freelance Checker</field><field name="job_title">Structural Sub-Freelance</field><field name="ems_code">E007</field><field name="ems_grade_id" ref="grade_b"/><field name="ems_employment_type">freelance</field><field name="ems_cost_rate">130</field></record>
 
-    <record id="onb_demo_1" model="ems.onboarding"><field name="name">Issue laptop and accounts</field><field name="employee_id" ref="emp_zahra"/></record>
+    <record id="onb_demo_1" model="ems.onboarding"><field name="name">Issue laptop and accounts</field><field name="employee_id" ref="emp_engineer"/></record>
     <record id="offer_demo" model="ems.offer">
         <field name="candidate">Demo Candidate</field>
-        <field name="grade_id" ref="grade_engineer"/>
+        <field name="grade_id" ref="grade_c"/>
         <field name="salary_basic">12000</field>
         <field name="salary_housing">4000</field>
         <field name="salary_transport">1000</field>
     </record>
-
-    <!-- Internal cost rates per grade (charge rates are set above) -->
-    <record id="grade_principal" model="ems.grade"><field name="cost_rate">260</field></record>
-    <record id="grade_senior" model="ems.grade"><field name="cost_rate">110</field></record>
-    <record id="grade_engineer" model="ems.grade"><field name="cost_rate">80</field></record>
-    <record id="grade_junior" model="ems.grade"><field name="cost_rate">50</field></record>
-    <record id="emp_mehdi" model="hr.employee"><field name="ems_date_start">2018-01-01</field><field name="ems_employment_type">full</field></record>
-    <record id="emp_abraam" model="hr.employee"><field name="ems_date_start">2019-03-01</field><field name="ems_employment_type">full</field></record>
-    <record id="emp_zahra" model="hr.employee"><field name="ems_date_start">2022-06-15</field><field name="ems_employment_type">full</field></record>
-    <record id="emp_suzanne" model="hr.employee"><field name="ems_employment_type">part</field><field name="ems_hours_week">20</field></record>
-    <record id="emp_freelance" model="hr.employee"><field name="name">Karim Demo (freelance checker)</field><field name="ems_code">E007</field><field name="ems_grade_id" ref="grade_senior"/><field name="ems_employment_type">freelance</field><field name="ems_cost_rate">130</field></record>
 </odoo>

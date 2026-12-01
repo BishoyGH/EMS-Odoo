@@ -18,4 +18,4 @@ class ResPartner(models.Model):
     ems_profile = fields.Text('Profile / Notes')
 
     ems_document_ids = fields.One2many(
-        'ems.document', 'res_id', string='Documents', domain=[('res_model', '=', 'res.partner')])
+        'ir.attachment', 'res_id', string='Documents', domain=[('res_model', '=', 'res.partner')])
