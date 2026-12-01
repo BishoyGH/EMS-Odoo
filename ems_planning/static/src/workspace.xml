@@ -4,7 +4,7 @@
         <div class="o_ems_ws_wrap">
             <div class="o_ems_ws_list">
                 <h2>Projects</h2>
-                <input class="form-control form-control-sm mb-2" placeholder="Search..." t-model="this.state.filter"/>
+                <input class="form-control form-control-sm mb-2" placeholder="Search..." t-att-value="this.state.filter" t-on-input="(ev) => this.state.filter = ev.target.value"/>
                 <div t-foreach="this.visibleProjects" t-as="p" t-key="p.id"
                      t-attf-class="o_ems_ws_item {{ this.state.current and this.state.current.id === p.id ? 'o_ems_ws_active' : '' }}"
                      t-on-click="() => this.select(p.id)">
