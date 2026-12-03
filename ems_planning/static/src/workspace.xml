@@ -22,6 +22,10 @@
                     </div>
                     <button class="btn btn-secondary" t-on-click="this.openProject">Open project</button>
                 </div>
+                <table class="table table-sm o_ems_ws_table o_ems_ws_sheet">
+                    <thead><tr><th>Field</th><th>Value</th></tr></thead>
+                    <tbody><tr t-foreach="c.sheet" t-as="f" t-key="f_index"><td class="text-muted" t-out="f[0]"/><td t-out="f[1]"/></tr></tbody>
+                </table>
                 <div class="o_ems_tiles">
                     <div class="o_ems_tile o_ems_tile_blue"><span>Duration</span><b><t t-out="c.tiles.duration"/> d</b><small><t t-out="c.start or '-'"/> → <t t-out="c.end or '-'"/></small></div>
                     <div class="o_ems_tile o_ems_tile_blue"><span>Tasks</span><b t-out="c.tiles.tasks"/><small><t t-out="c.tiles.milestones"/> milestones</small></div>

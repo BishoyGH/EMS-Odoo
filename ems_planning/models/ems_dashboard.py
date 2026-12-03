@@ -188,6 +188,16 @@ class EmsPlanningDashboard(models.AbstractModel):
                       'hours': round(total_hours), 'man_weeks': round(weeks, 1),
                       'cost': round(sum(allocs.mapped('cost'))) if can_see_cost else None,
                       'overbooked': sum(1 for a in allocs if a.overbooked)},
+            'sheet': [
+                ('Project No', proj.ems_code or ''), ('Project Name', proj.name),
+                ('Client', proj.partner_id.name or ''), ('End Client', proj.ems_end_client_id.name or ''),
+                ('Consultant', proj.ems_consultant_id.name or ''), ('Service', proj.ems_service or ''),
+                ('Status', proj.stage_id.name or ''), ('Project Manager', proj.user_id.name or ''),
+                ('Account Manager', proj.ems_account_manager_id.name or ''),
+                ('Start', fields.Date.to_string(proj.date_start) if proj.date_start else ''),
+                ('End', fields.Date.to_string(proj.date) if proj.date else ''),
+                ('Contract Value', proj.ems_contract_value or ''),
+            ],
             'tasks': task_rows, 'milestones': milestones, 'deployment': deployment, 'assignments': assignments,
             'risk': self._ems_project_risk(proj, allocs, today),
         }
