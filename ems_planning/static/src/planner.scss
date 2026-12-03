@@ -158,3 +158,12 @@
     font-size: 0.85rem;
     padding: 0 8px;
 }
+
+.o_ems_planner .o_ems_planner_layout { display: flex; gap: 16px; align-items: flex-start; }
+.o_ems_planner .o_ems_planner_layout .o_ems_planner_scroll { flex: 1 1 auto; min-width: 0; }
+.o_ems_planner .o_ems_planner_side { flex: 0 0 280px; padding: 8px 12px; border: 1px solid rgba(0,0,0,.08); border-radius: 8px; max-height: 80vh; overflow: auto; }
+.o_ems_planner .o_ems_side_item { padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,.05); }
+.o_ems_ws_sheet th, .o_ems_ws_sheet td { padding: 2px 8px; font-size: .85rem; }
+.o_ems_ws_sheet td:first-child, .o_ems_ws_sheet th:first-child { width: 180px; }
+.o_ems_planner .o_ems_planner_stat { min-width: 70px; vertical-align: middle; }
+.o_ems_planner th.o_ems_planner_stat:nth-of-type(2), .o_ems_planner td.o_ems_planner_stat:nth-of-type(1) { min-width: 170px; }

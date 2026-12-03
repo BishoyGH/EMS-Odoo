@@ -179,7 +179,7 @@ class EmsPlanningDashboard(models.AbstractModel):
         return {
             'id': proj.id, 'code': proj.ems_code or '', 'name': proj.name,
             'client': proj.partner_id.name or '', 'stage': proj.stage_id.name or '',
-            'manager': proj.user_id.name or '', 'location': proj.ems_location_code if 'ems_location_code' in proj._fields else '',
+            'manager': proj.user_id.name or '', 'location': proj.ems_location or '',
             'start': fields.Date.to_string(proj.date_start) if proj.date_start else '',
             'end': fields.Date.to_string(proj.date) if proj.date else '',
             'contract': proj.ems_contract_value if 'ems_contract_value' in proj._fields else 0.0,
@@ -191,7 +191,9 @@ class EmsPlanningDashboard(models.AbstractModel):
             'sheet': [
                 ('Project No', proj.ems_code or ''), ('Project Name', proj.name),
                 ('Client', proj.partner_id.name or ''), ('End Client', proj.ems_end_client_id.name or ''),
-                ('Consultant', proj.ems_consultant_id.name or ''), ('Service', proj.ems_service or ''),
+                ('Consultant', proj.ems_consultant_id.name or ''), ('Service', proj.ems_service or ''), ('Location', proj.ems_location or ''),
+                ('Project Type', proj.ems_project_type or ''), ('Lead Business Line', proj.ems_business_line or ''),
+                ('Priority', dict(proj._fields['priority'].selection).get(proj.priority, '') if 'priority' in proj._fields else ''),
                 ('Status', proj.stage_id.name or ''), ('Project Manager', proj.user_id.name or ''),
                 ('Account Manager', proj.ems_account_manager_id.name or ''),
                 ('Start', fields.Date.to_string(proj.date_start) if proj.date_start else ''),

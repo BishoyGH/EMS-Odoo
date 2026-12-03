@@ -105,6 +105,15 @@ export class EmsPlanner extends Component {
         return `background: hsl(${hue} 60% 94%); border-left: 4px solid hsl(${hue} 55% 42%);`;
     }
 
+    get availablePeople() {
+        const rows = (this.state.data && this.state.data.rows) || [];
+        return rows.map((row) => {
+            const cells = row.cells.filter((c) => !c.off);
+            const avg = cells.length ? cells.reduce((s, c) => s + (c.pct || 0), 0) / cells.length : 0;
+            return { id: row.id, name: row.name, title: row.title || '', free: Math.max(0, Math.round(100 - avg)), projects: this.rowProjects(row) };
+        }).sort((a, b) => b.free - a.free).slice(0, 12);
+    }
+
     rowPeak(row) {
         return Math.round(Math.max(0, ...row.cells.filter((c) => !c.off).map((c) => c.pct || 0)));
     }

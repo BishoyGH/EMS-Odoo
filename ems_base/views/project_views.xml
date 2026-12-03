@@ -12,6 +12,9 @@
                             <field name="ems_code"/>
                             <field name="ems_currency_id" invisible="1"/>
                             <field name="ems_service"/>
+                            <field name="ems_location"/>
+                            <field name="ems_project_type"/>
+                            <field name="ems_business_line"/>
                             <field name="ems_contract_ref"/>
                             <field name="ems_client_po"/>
                             <field name="ems_account_manager_id"/>
