@@ -1,0 +1,27 @@
+{
+  "viewport": {"width": 1920, "height": 990},
+  "screens": [
+    {"id": "proposals_list", "action": "ems_proposals.action_ems_proposals"},
+    {"id": "proposal_followups", "action": "ems_proposals.action_ems_followups"},
+    {"id": "bid_clients", "action": "ems_proposals.action_ems_bid_clients"},
+    {"id": "payment_projects", "action": "ems_payments.action_ems_payment_projects"},
+    {"id": "client_invoices", "action": "ems_payments.action_ems_client_invoices"},
+    {"id": "payment_followups", "action": "ems_payments.action_ems_payment_followups"},
+    {"id": "fee_stages", "action": "ems_payments.action_ems_fee_stage"},
+    {"id": "purchase_orders", "action": "ems_register.action_ems_register_pos"},
+    {"id": "vendor_bills", "action": "ems_register.action_ems_vendor_bills"},
+    {"id": "loa_clauses", "action": "ems_register.action_ems_loa_clause"},
+    {"id": "milestones", "action": "ems_services.action_ems_milestones"},
+    {"id": "cost_codes", "action": "ems_services.action_ems_cost_codes"},
+    {"id": "dashboard", "action": "ems_planning.action_ems_dashboard"},
+    {"id": "workspace", "action": "ems_planning.action_ems_workspace"},
+    {"id": "planner_grid", "action": "ems_planning.action_ems_planner_grid"},
+    {"id": "planner_calendar", "action": "ems_planning.action_ems_planner"},
+    {"id": "allocations", "action": "ems_planning.action_ems_allocations"},
+    {"id": "utilisation", "action": "ems_planning.action_ems_utilisation"},
+    {"id": "teams", "action": "ems_planning.action_ems_team"},
+    {"id": "grades_rates", "action": "ems_people.action_ems_grade"},
+    {"id": "offer_letters", "action": "ems_people.action_ems_offer"},
+    {"id": "onboarding", "action": "ems_people.action_ems_onboarding"}
+  ]
+}

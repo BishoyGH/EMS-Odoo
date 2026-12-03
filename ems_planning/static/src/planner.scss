@@ -151,3 +151,10 @@
     .o_ems_tile_green { border-left-color: #1b9a5a; }
     .o_ems_tile_orange { border-left-color: #e08a00; }
 }
+
+.o_ems_planner .o_ems_planner_stat {
+    text-align: center;
+    white-space: nowrap;
+    font-size: 0.85rem;
+    padding: 0 8px;
+}

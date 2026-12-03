@@ -36,6 +36,10 @@
                 <thead>
                     <tr>
                         <th class="o_ems_planner_person">Person</th>
+                        <th class="o_ems_planner_stat">Position</th>
+                        <th class="o_ems_planner_stat">Peak</th>
+                        <th class="o_ems_planner_stat">Projects</th>
+                        <th class="o_ems_planner_stat">Hours</th>
                         <t t-foreach="this.state.data.weeks" t-as="week" t-key="week.index">
                             <th t-attf-class="o_ems_planner_week {{ week.is_current ? 'o_ems_week_current' : '' }}">
                                 <div t-out="week.label"/>
@@ -48,8 +52,12 @@
                     <tr t-foreach="this.state.data.rows" t-as="row" t-key="row.id">
                         <th class="o_ems_planner_person">
                             <div class="o_ems_person_name" t-out="row.name"/>
-                            <div class="o_ems_person_sub text-muted"><t t-out="row.code"/> <t t-if="row.title">- <t t-out="row.title"/></t> (<t t-out="row.capacity"/> h/week)<t t-if="row.teams"> · <t t-out="row.teams"/></t></div>
+                            <div class="o_ems_person_sub text-muted"><t t-out="row.code"/> (<t t-out="row.capacity"/> h/week)<t t-if="row.teams"> · <t t-out="row.teams"/></t></div>
                         </th>
+                        <td class="o_ems_planner_stat" t-out="row.title"/>
+                        <td class="o_ems_planner_stat" t-out="this.rowPeak(row) + '%'"/>
+                        <td class="o_ems_planner_stat" t-out="this.rowProjects(row)"/>
+                        <td class="o_ems_planner_stat" t-out="this.rowHours(row)"/>
                         <td t-foreach="row.cells" t-as="cell" t-key="cell.index"
                             t-attf-class="o_ems_planner_cell {{ this.loadClass(cell) }} {{ this.state.overKey === row.id + '-' + cell.index ? 'o_ems_cell_over' : '' }}"
                             t-on-dragover="(ev) => this.onDragOver(ev, row, cell)"
@@ -73,10 +81,12 @@
                     </tr>
                     <tr class="o_ems_planner_foot o_ems_foot_over">
                         <th class="o_ems_planner_person">People overbooked</th>
+                        <td class="o_ems_planner_stat" colspan="4"/>
                         <td t-foreach="this.state.data.over" t-as="n" t-key="n_index"><t t-if="n" t-out="n"/></td>
                     </tr>
                     <tr class="o_ems_planner_foot o_ems_foot_free">
                         <th class="o_ems_planner_person">People free</th>
+                        <td class="o_ems_planner_stat" colspan="4"/>
                         <td t-foreach="this.state.data.free" t-as="n" t-key="n_index" t-out="n"/>
                     </tr>
                 </tbody>

@@ -105,6 +105,20 @@ export class EmsPlanner extends Component {
         return `background: hsl(${hue} 60% 94%); border-left: 4px solid hsl(${hue} 55% 42%);`;
     }
 
+    rowPeak(row) {
+        return Math.round(Math.max(0, ...row.cells.filter((c) => !c.off).map((c) => c.pct || 0)));
+    }
+
+    rowHours(row) {
+        return Math.round(row.cells.reduce((s, c) => s + (c.total || 0), 0));
+    }
+
+    rowProjects(row) {
+        const codes = new Set();
+        row.cells.forEach((c) => (c.chips || []).forEach((ch) => codes.add(ch.code)));
+        return codes.size;
+    }
+
     loadClass(cell) {
         if (cell.off) {
             return "o_ems_load_off";
